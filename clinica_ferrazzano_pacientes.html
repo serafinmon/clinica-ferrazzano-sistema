@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Pacientes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500;color:var(--text)}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+a.nav-item{text-decoration:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative;width:260px}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;color:var(--text);outline:none;transition:border .15s}
+.search-wrap input:focus{border-color:var(--accent-mid);background:var(--surface)}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#235c43}
+.btn i{font-size:15px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-sub.up{color:var(--accent)}
+.stat-sub.warn{color:var(--warning)}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.badge-warn{background:var(--warning-light);color:var(--warning)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.patient-cell{display:flex;align-items:center;gap:10px}
+.patient-name{font-weight:500}
+.patient-email{font-size:11px;color:var(--text3)}
+.pack-bar{width:80px;height:5px;background:var(--surface2);border-radius:3px;margin-top:3px;overflow:hidden}
+.pack-fill{height:100%;border-radius:3px;background:var(--accent-mid)}
+.pack-fill.warn{background:#e9c46a}
+.pack-fill.empty{background:var(--danger)}
+.action-btn{padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.action-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.close-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-mid);background:var(--surface)}
+textarea{resize:vertical;min-height:72px}
+hr.divider{grid-column:1/-1;border:none;border-top:1px solid var(--border);margin:4px 0}
+.detail-panel{position:fixed;right:0;top:0;bottom:0;width:460px;background:var(--surface);border-left:1px solid var(--border);z-index:90;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:-4px 0 20px rgba(0,0,0,.1)}
+.detail-panel.open{transform:translateX(0)}
+.panel-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.panel-body{flex:1;overflow-y:auto}
+.panel-section{padding:16px 20px;border-bottom:1px solid var(--border)}
+.panel-section-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-item label{font-size:11px;color:var(--text3);display:block;margin-bottom:2px}
+.info-item span{font-size:13px;font-weight:500}
+.session-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.session-row:last-child{border-bottom:none}
+.session-date{font-size:11px;color:var(--text3);min-width:70px;padding-top:2px}
+.session-info{flex:1}
+.session-treat{font-size:13px;font-weight:500}
+.session-detail{font-size:11px;color:var(--text3);margin-top:2px}
+.pack-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.pack-name{font-size:13px;font-weight:500}
+.pack-status{font-size:11px;color:var(--text3);margin-top:1px}
+.empty-state{padding:24px;text-align:center;color:var(--text3);font-size:13px}
+.empty-state i{font-size:28px;display:block;margin-bottom:8px;opacity:.4}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* LOGIN SCREEN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .dot{width:10px;height:10px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:8px}
+.login-logo .clinic{font-size:17px;font-weight:500;color:var(--text)}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:14px;outline:none;transition:border .15s}
+.login-card input:focus{border-color:var(--accent-mid);background:var(--surface)}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+
+/* DRIVE CONNECT */
+.drive-status{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);margin-bottom:8px;font-size:12px}
+.drive-status.connected{background:var(--accent-light);color:var(--accent)}
+.drive-status.disconnected{background:var(--surface2);color:var(--text2)}
+.drive-status i{font-size:16px}
+.drive-connect-btn{width:100%;justify-content:center;font-size:12.5px;padding:7px}
+
+/* FILE GALLERY */
+.file-upload-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:14px}
+.file-upload-zone:hover{border-color:var(--accent-mid);background:var(--accent-light)}
+.file-upload-zone.dragover{border-color:var(--accent-mid);background:var(--accent-light)}
+.file-upload-zone i{font-size:26px;color:var(--text3);margin-bottom:6px;display:block}
+.file-upload-zone .label{font-size:12.5px;color:var(--text2);font-weight:500}
+.file-upload-zone .sub{font-size:11px;color:var(--text3);margin-top:2px}
+.file-category-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.file-cat-btn{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:11.5px;cursor:pointer}
+.file-cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.file-card{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface2);aspect-ratio:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.file-card:hover{border-color:var(--accent-mid)}
+.file-card img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.file-card .ic{font-size:24px;color:var(--text3)}
+.file-card .fname{font-size:9.5px;color:var(--text3);text-align:center;padding:0 4px;word-break:break-word;line-height:1.2}
+.file-card .fdate{position:absolute;bottom:2px;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:8.5px;text-align:center;padding:2px 0}
+.uploading-indicator{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px;padding:8px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+        <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item "><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item active"><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item "><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item "><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item "><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item "><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <div class="nav-item"><i class="ti ti-settings"></i> Configuración</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div id="drive-status-wrap"></div>
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Pacientes</div>
+        <div class="topbar-sub" id="patient-count">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" id="search-input" placeholder="Buscar por nombre, DNI o email..." oninput="filterPatients()">
+        </div>
+        <button class="btn" onclick="exportCSV()"><i class="ti ti-download"></i> Exportar</button>
+        <button class="btn btn-primary" onclick="openNewPatient()"><i class="ti ti-plus"></i> Nuevo paciente</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Total pacientes</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub up" id="stat-new">— este mes</div></div>
+        <div class="stat-card"><div class="stat-label">Con pack activo</div><div class="stat-value" id="stat-packs">—</div><div class="stat-sub">sesiones vigentes</div></div>
+        <div class="stat-card"><div class="stat-label">Packs por vencer</div><div class="stat-value" id="stat-expiring">—</div><div class="stat-sub warn">≤ 2 sesiones restantes</div></div>
+        <div class="stat-card"><div class="stat-label">Sin pack activo</div><div class="stat-value" id="stat-inactive">—</div><div class="stat-sub warn">requieren seguimiento</div></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+        <button class="filter-btn" onclick="setFilter('pack-activo',this)">Con pack activo</button>
+        <button class="filter-btn" onclick="setFilter('pack-bajo',this)">Pack por vencer</button>
+        <button class="filter-btn" onclick="setFilter('sin-pack',this)">Sin pack</button>
+        <button class="filter-btn" onclick="setFilter('alerta',this)">Con alerta médica</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>DNI</th>
+              <th>Teléfono</th>
+              <th>Último tratamiento</th>
+              <th>Pack activo</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="patients-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO PACIENTE -->
+<div class="modal-overlay hidden" id="modal-new">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo paciente</span>
+      <button class="close-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre *</label><input id="f-nombre" placeholder="María"></div>
+        <div class="form-group"><label>Apellido *</label><input id="f-apellido" placeholder="González"></div>
+        <div class="form-group"><label>DNI</label><input id="f-dni" placeholder="30.123.456"></div>
+        <div class="form-group"><label>Fecha de nacimiento</label><input id="f-nacimiento" type="date"></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input id="f-tel" placeholder="+54 9 11 1234-5678"></div>
+        <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="mail@ejemplo.com"></div>
+        <div class="form-group"><label>Sexo biológico</label>
+          <select id="f-sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select>
+        </div>
+        <div class="form-group"><label>Obra social / prepaga</label><input id="f-obra" placeholder="OSDE, Swiss Medical..."></div>
+        <div class="form-group full"><label>Dirección</label><input id="f-dir" placeholder="Av. Maipú 1234, Vicente López"></div>
+        <hr class="divider">
+        <div class="form-group full"><label>⚠ Alergias y contraindicaciones</label><input id="f-alergias" placeholder="Ej: alérgica a lidocaína, hipertensa..."></div>
+        <div class="form-group full"><label>Medicación actual</label><input id="f-meds" placeholder="Ej: eutirox 50mcg, anticonceptivo oral..."></div>
+        <div class="form-group"><label>Cómo nos conoció</label>
+          <select id="f-origen"><option value="">—</option><option>Instagram</option><option>Recomendación</option><option>Google</option><option>Facebook</option><option>Otro</option></select>
+        </div>
+        <div class="form-group"><label>Obra social Nro.</label><input id="f-obra-nro" placeholder="Número de afiliado"></div>
+        <div class="form-group full"><label>Notas internas del equipo</label><textarea id="f-notas" placeholder="Observaciones privadas (no visibles para el paciente)..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePatient()"><i class="ti ti-check"></i> Guardar paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay hidden" id="modal-edit">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar paciente</span>
+      <button class="close-btn" onclick="closeEditModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <input type="hidden" id="ef-id">
+        <div class="form-group"><label>Nombre *</label><input id="ef-nombre"></div>
+        <div class="form-group"><label>Apellido *</label><input id="ef-apellido"></div>
+        <div class="form-group"><label>DNI</label><input id="ef-dni"></div>
+        <div class="form-group"><label>Fecha de nacimiento</label><input id="ef-nacimiento" type="date"></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input id="ef-tel"></div>
+        <div class="form-group"><label>Email</label><input id="ef-email" type="email"></div>
+        <div class="form-group"><label>Sexo biológico</label>
+          <select id="ef-sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select>
+        </div>
+        <div class="form-group"><label>Obra social</label><input id="ef-obra"></div>
+        <div class="form-group full"><label>Dirección</label><input id="ef-dir"></div>
+        <hr class="divider">
+        <div class="form-group full"><label>⚠ Alergias y contraindicaciones</label><input id="ef-alergias"></div>
+        <div class="form-group full"><label>Medicación actual</label><input id="ef-meds"></div>
+        <div class="form-group full"><label>Notas internas</label><textarea id="ef-notas"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="deletePatient()" style="background:var(--danger-light);color:var(--danger);border-color:var(--danger);margin-right:auto"><i class="ti ti-trash"></i> Eliminar</button>
+      <button class="btn" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="updatePatient()"><i class="ti ti-check"></i> Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA SESIÓN -->
+<div class="modal-overlay hidden" id="modal-session">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span class="modal-title">Registrar sesión</span>
+      <button class="close-btn" onclick="closeSessionModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full" id="session-patient-name" style="font-weight:500;font-size:14px;padding:8px 0;color:var(--accent)"></div>
+        <div class="form-group"><label>Fecha</label><input id="s-fecha" type="date"></div>
+        <div class="form-group"><label>Profesional</label>
+          <select id="s-prof"><option value="">—</option><option>Dra. Ferrazzano</option><option>Cosmiatría</option><option>Nutrición</option><option>Psicología</option></select>
+        </div>
+        <div class="form-group full"><label>Tratamiento</label>
+          <select id="s-tratamiento"><option value="">—</option><option>Pellet Hormonal</option><option>Sueroterapia</option><option>PRP Facial</option><option>PRP Capilar</option><option>Células madre</option><option>Estética médica</option><option>Consulta médica</option><option>Nutrición</option><option>Psicología</option></select>
+        </div>
+        <div class="form-group full"><label>Notas de la sesión</label><textarea id="s-notas" placeholder="Observaciones, dosis, evolución..."></textarea></div>
+        <div class="form-group"><label>Pagó esta sesión</label>
+          <select id="s-pago"><option value="pack">Descontó del pack</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="pendiente">Pendiente</option></select>
+        </div>
+        <div class="form-group"><label>Monto cobrado ($)</label><input id="s-monto" type="number" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeSessionModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSession()"><i class="ti ti-check"></i> Registrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CARGAR PACK -->
+<div class="modal-overlay hidden" id="modal-pack">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <span class="modal-title">Cargar pack</span>
+      <button class="close-btn" onclick="closePackModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full" id="pack-patient-name" style="font-weight:500;font-size:14px;padding:8px 0;color:var(--accent)"></div>
+        <div class="form-group full"><label>Tipo de pack</label>
+          <select id="p-tipo"><option value="">—</option><option>Pellet Hormonal x2</option><option>Pellet Hormonal x3</option><option>Sueroterapia x5</option><option>Sueroterapia x10</option><option>PRP Facial x4</option><option>PRP Capilar x4</option><option>Células madre x3</option><option>Pack personalizado</option></select>
+        </div>
+        <div class="form-group"><label>Total de sesiones</label><input id="p-total" type="number" min="1" max="50" placeholder="Ej: 5"></div>
+        <div class="form-group"><label>Precio del pack ($)</label><input id="p-precio" type="number" placeholder="0"></div>
+        <div class="form-group"><label>Forma de pago</label>
+          <select id="p-pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>En cuotas</option></select>
+        </div>
+        <div class="form-group"><label>Fecha de compra</label><input id="p-fecha" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closePackModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePack()"><i class="ti ti-check"></i> Cargar pack</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <div class="panel-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="dp-avatar" style="width:36px;height:36px;font-size:13px">—</div>
+      <div>
+        <div style="font-size:15px;font-weight:500" id="dp-name">—</div>
+        <div style="font-size:12px;color:var(--text3)" id="dp-age">—</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="action-btn" id="dp-edit-btn" onclick="openEditFromPanel()"><i class="ti ti-edit"></i> Editar</button>
+      <button class="close-btn" onclick="closePanel()"><i class="ti ti-x"></i></button>
+    </div>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /#app-root -->
+
+<script>
+// ===== LOGIN =====
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026'; // Cambiar esta contraseña cuando quieras
+
+function checkSession(){
+  const session = sessionStorage.getItem(LOGIN_SESSION_KEY);
+  if(session === 'ok'){
+    showApp();
+  } else {
+    document.getElementById('login-pass').focus();
+  }
+}
+
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){
+    sessionStorage.setItem(LOGIN_SESSION_KEY, 'ok');
+    showApp();
+  } else {
+    document.getElementById('login-error').textContent = 'Contraseña incorrecta. Intentá de nuevo.';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-pass').focus();
+  }
+}
+
+function showApp(){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-root').classList.remove('hidden');
+  load();
+}
+
+function logout(){
+  sessionStorage.removeItem(LOGIN_SESSION_KEY);
+  location.reload();
+}
+
+// ===== APP =====
+const STORAGE_KEY = 'cf_patients_v2';
+let patients = [];
+let currentFilter = 'todos';
+let currentPanelId = null;
+
+const SAMPLE = [
+  {id:1,nombre:'Valentina',apellido:'Rossi',dni:'28.441.002',nacimiento:'1988-04-12',tel:'+54 9 11 5523-1102',email:'vale.rossi@gmail.com',sexo:'Femenino',obra:'OSDE 310',obraNro:'4521',dir:'Av. Libertador 1240, Vicente López',alergias:'Alérgica a ibuprofeno',meds:'Eutirox 50mcg',origen:'Instagram',notas:'Paciente muy puntual. Prefiere turno mañana.',pack:{nombre:'Pellet Hormonal x3',total:3,usadas:1,precio:85000,pago:'Transferencia',fecha:'2025-05-10'},sesiones:[{fecha:'2025-05-28',tratamiento:'Pellet Hormonal',prof:'Dra. Ferrazzano',notas:'Primera aplicación. Respuesta muy buena.',pago:'pack',monto:0}]},
+  {id:2,nombre:'Gabriela',apellido:'Méndez',dni:'32.110.887',nacimiento:'1975-09-03',tel:'+54 9 11 6612-0043',email:'gaby.mendez@hotmail.com',sexo:'Femenino',obra:'Swiss Medical',obraNro:'',dir:'Reconquista 455, San Isidro',alergias:'',meds:'Enalapril 10mg',origen:'Recomendación',notas:'Hipertensa controlada. Consultar antes de PRP.',pack:{nombre:'Sueroterapia x5',total:5,usadas:4,precio:45000,pago:'Efectivo',fecha:'2025-04-20'},sesiones:[{fecha:'2025-05-15',tratamiento:'Sueroterapia',prof:'Dra. Ferrazzano',notas:'Sesión 4/5.',pago:'pack',monto:0},{fecha:'2025-04-28',tratamiento:'Sueroterapia',prof:'Dra. Ferrazzano',notas:'Sesión 3/5.',pago:'pack',monto:0}]},
+  {id:3,nombre:'Carolina',apellido:'Ferretti',dni:'35.772.301',nacimiento:'1993-01-22',tel:'+54 9 11 4478-9921',email:'caro.ferretti@gmail.com',sexo:'Femenino',obra:'Particular',obraNro:'',dir:'Maipú 890, Vicente López',alergias:'Contraindicado retinol tópico',meds:'',origen:'Google',notas:'',pack:{nombre:'PRP Facial x4',total:4,usadas:2,precio:120000,pago:'Transferencia',fecha:'2025-05-01'},sesiones:[{fecha:'2025-05-20',tratamiento:'PRP Facial',prof:'Dra. Ferrazzano',notas:'Segunda sesión. Excelente evolución.',pago:'pack',monto:0}]},
+  {id:4,nombre:'Luciana',apellido:'Torres',dni:'29.883.641',nacimiento:'1982-07-17',tel:'+54 9 11 3391-2255',email:'lu.torres@yahoo.com.ar',sexo:'Femenino',obra:'Medifé',obraNro:'',dir:'Florida 2210, Olivos',alergias:'',meds:'Anticonceptivo oral',origen:'Instagram',notas:'Interesada en células madre en el futuro.',pack:null,sesiones:[{fecha:'2025-04-10',tratamiento:'Estética médica',prof:'Cosmiatría',notas:'',pago:'efectivo',monto:25000}]},
+  {id:5,nombre:'Martín',apellido:'Aguirre',dni:'27.550.190',nacimiento:'1979-11-05',tel:'+54 9 11 2234-7788',email:'martin.aguirre@gmail.com',sexo:'Masculino',obra:'OSDE 210',obraNro:'',dir:'Av. del Libertador 5500, Acassuso',alergias:'',meds:'Estatina 20mg',origen:'Recomendación',notas:'Interesado en optimización hormonal masculina.',pack:{nombre:'Pellet Hormonal x2',total:2,usadas:0,precio:70000,pago:'Transferencia',fecha:'2025-05-22'},sesiones:[]},
+  {id:6,nombre:'Sofía',apellido:'Blanco',dni:'38.220.774',nacimiento:'1997-03-30',tel:'+54 9 11 7765-4432',email:'sofi.blanco@gmail.com',sexo:'Femenino',obra:'Particular',obraNro:'',dir:'Rivadavia 340, Vicente López',alergias:'Alergia a la penicilina',meds:'',origen:'Instagram',notas:'Primera vez. Llegó por campaña sueroterapia.',pack:{nombre:'Sueroterapia x3',total:3,usadas:3,precio:27000,pago:'Efectivo',fecha:'2025-04-15'},sesiones:[{fecha:'2025-05-30',tratamiento:'Sueroterapia',prof:'Dra. Ferrazzano',notas:'',pago:'pack',monto:0}]},
+];
+
+function load(){
+  const s = localStorage.getItem(STORAGE_KEY);
+  patients = s ? JSON.parse(s) : JSON.parse(JSON.stringify(SAMPLE));
+  if(!s) localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+  render();
+}
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); }
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+function calcAge(dob){
+  if(!dob) return '—';
+  const d=new Date(dob), n=new Date();
+  return n.getFullYear()-d.getFullYear()-(n<new Date(n.getFullYear(),d.getMonth(),d.getDate())?1:0)+' años';
+}
+
+function initials(p){ return ((p.nombre||'')[0]||'').toUpperCase()+((p.apellido||'')[0]||'').toUpperCase(); }
+
+function packRest(p){ return p.pack ? p.pack.total - p.pack.usadas : -1; }
+function packPct(p){ if(!p.pack) return null; return Math.round((1-p.pack.usadas/p.pack.total)*100); }
+function packLabel(p){ if(!p.pack) return null; const r=packRest(p); return r+' / '+p.pack.total+' ses.'; }
+
+function estadoBadge(p){
+  const r = packRest(p);
+  if(p.alergias) return '<span class="badge badge-red">⚠ Alerta médica</span>';
+  if(r === 0) return '<span class="badge badge-red">Pack finalizado</span>';
+  if(r === 1) return '<span class="badge badge-warn">Última sesión</span>';
+  if(r === 2) return '<span class="badge badge-warn">Pack por vencer</span>';
+  if(!p.pack) return '<span class="badge badge-gray">Sin pack</span>';
+  return '<span class="badge badge-green">Activo</span>';
+}
+
+function lastSession(p){
+  if(!p.sesiones||!p.sesiones.length) return null;
+  return p.sesiones.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha))[0];
+}
+
+function filterMatch(p){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  if(q){
+    const text=(p.nombre+' '+p.apellido+' '+p.dni+' '+(p.email||'')).toLowerCase();
+    if(!text.includes(q)) return false;
+  }
+  const r=packRest(p);
+  if(currentFilter==='pack-activo') return p.pack && r>0;
+  if(currentFilter==='pack-bajo') return p.pack && r>=0 && r<=2;
+  if(currentFilter==='sin-pack') return !p.pack;
+  if(currentFilter==='alerta') return !!p.alergias;
+  return true;
+}
+
+function render(){
+  const filtered = patients.filter(filterMatch);
+  const now = new Date();
+  document.getElementById('patient-count').textContent = filtered.length + ' paciente' + (filtered.length!==1?'s':'') + (currentFilter!=='todos'?' (filtrado)':'');
+  document.getElementById('stat-total').textContent = patients.length;
+  const thisMonth = patients.filter(p=>{const ls=lastSession(p); return ls&&new Date(ls.fecha).getMonth()===now.getMonth()&&new Date(ls.fecha).getFullYear()===now.getFullYear();}).length;
+  document.getElementById('stat-new').textContent = '+'+ thisMonth +' este mes';
+  document.getElementById('stat-packs').textContent = patients.filter(p=>p.pack&&packRest(p)>0).length;
+  document.getElementById('stat-expiring').textContent = patients.filter(p=>{const r=packRest(p);return r>=0&&r<=2;}).length;
+  document.getElementById('stat-inactive').textContent = patients.filter(p=>!p.pack).length;
+
+  const tbody = document.getElementById('patients-tbody');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--text3)"><div style="font-size:28px;margin-bottom:8px;opacity:.4">👤</div>No se encontraron pacientes</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(p=>{
+    const pct=packPct(p); const r=packRest(p);
+    const fillClass=pct===null?'':pct<=25?'empty':pct<=50?'warn':'';
+    const ls=lastSession(p);
+    return `<tr onclick="openPanel(${p.id})">
+      <td><div class="patient-cell"><div class="avatar-sm">${initials(p)}</div><div><div class="patient-name">${p.nombre} ${p.apellido}</div><div class="patient-email">${p.email||'—'}</div></div></div></td>
+      <td>${p.dni||'—'}</td>
+      <td>${p.tel||'—'}</td>
+      <td>${ls?`<div style="font-size:13px;font-weight:500">${ls.tratamiento}</div><div style="font-size:11px;color:var(--text3)">${fmtDate(ls.fecha)}</div>`:'<span style="color:var(--text3);font-size:12px">Sin sesiones</span>'}</td>
+      <td>${p.pack?`<div style="font-size:12px;font-weight:500">${p.pack.nombre}</div><div style="font-size:11px;color:var(--text3)">${packLabel(p)}</div><div class="pack-bar"><div class="pack-fill ${fillClass}" style="width:${pct}%"></div></div>`:'<span style="color:var(--text3);font-size:12px">—</span>'}</td>
+      <td>${estadoBadge(p)}</td>
+      <td onclick="event.stopPropagation()"><button class="action-btn" onclick="openPanel(${p.id})">Ver ficha</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  return new Date(d+'T12:00').toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function filterPatients(){ render(); }
+
+// NEW PATIENT
+function openNewPatient(){ document.getElementById('modal-new').classList.remove('hidden'); }
+function closeModal(){ document.getElementById('modal-new').classList.add('hidden'); resetForm('f'); }
+function resetForm(prefix){
+  ['nombre','apellido','dni','tel','email','dir','alergias','meds','notas','obra','obra-nro'].forEach(f=>{const el=document.getElementById(prefix+'-'+f);if(el)el.value='';});
+  ['sexo','origen'].forEach(f=>{const el=document.getElementById(prefix+'-'+f);if(el)el.value='';});
+  const nb=document.getElementById(prefix+'-nacimiento');if(nb)nb.value='';
+}
+
+function savePatient(){
+  const n=document.getElementById('f-nombre').value.trim();
+  const a=document.getElementById('f-apellido').value.trim();
+  if(!n||!a){alert('El nombre y apellido son obligatorios.');return;}
+  patients.unshift({
+    id:Date.now(), nombre:n, apellido:a,
+    dni:document.getElementById('f-dni').value.trim(),
+    nacimiento:document.getElementById('f-nacimiento').value,
+    tel:document.getElementById('f-tel').value.trim(),
+    email:document.getElementById('f-email').value.trim(),
+    sexo:document.getElementById('f-sexo').value,
+    obra:document.getElementById('f-obra').value.trim(),
+    obraNro:document.getElementById('f-obra-nro')?document.getElementById('f-obra-nro').value.trim():'',
+    dir:document.getElementById('f-dir').value.trim(),
+    alergias:document.getElementById('f-alergias').value.trim(),
+    meds:document.getElementById('f-meds').value.trim(),
+    origen:document.getElementById('f-origen').value,
+    notas:document.getElementById('f-notas').value.trim(),
+    pack:null, sesiones:[]
+  });
+  save(); closeModal(); render(); toast('Paciente guardado correctamente');
+}
+
+// EDIT
+function openEditFromPanel(){
+  if(!currentPanelId) return;
+  const p=patients.find(x=>x.id===currentPanelId);
+  if(!p) return;
+  document.getElementById('ef-id').value=p.id;
+  document.getElementById('ef-nombre').value=p.nombre||'';
+  document.getElementById('ef-apellido').value=p.apellido||'';
+  document.getElementById('ef-dni').value=p.dni||'';
+  document.getElementById('ef-nacimiento').value=p.nacimiento||'';
+  document.getElementById('ef-tel').value=p.tel||'';
+  document.getElementById('ef-email').value=p.email||'';
+  document.getElementById('ef-sexo').value=p.sexo||'';
+  document.getElementById('ef-obra').value=p.obra||'';
+  document.getElementById('ef-dir').value=p.dir||'';
+  document.getElementById('ef-alergias').value=p.alergias||'';
+  document.getElementById('ef-meds').value=p.meds||'';
+  document.getElementById('ef-notas').value=p.notas||'';
+  document.getElementById('modal-edit').classList.remove('hidden');
+}
+function closeEditModal(){ document.getElementById('modal-edit').classList.add('hidden'); }
+function updatePatient(){
+  const id=parseInt(document.getElementById('ef-id').value);
+  const idx=patients.findIndex(x=>x.id===id);
+  if(idx<0) return;
+  const n=document.getElementById('ef-nombre').value.trim();
+  const a=document.getElementById('ef-apellido').value.trim();
+  if(!n||!a){alert('El nombre y apellido son obligatorios.');return;}
+  Object.assign(patients[idx],{
+    nombre:n,apellido:a,
+    dni:document.getElementById('ef-dni').value.trim(),
+    nacimiento:document.getElementById('ef-nacimiento').value,
+    tel:document.getElementById('ef-tel').value.trim(),
+    email:document.getElementById('ef-email').value.trim(),
+    sexo:document.getElementById('ef-sexo').value,
+    obra:document.getElementById('ef-obra').value.trim(),
+    dir:document.getElementById('ef-dir').value.trim(),
+    alergias:document.getElementById('ef-alergias').value.trim(),
+    meds:document.getElementById('ef-meds').value.trim(),
+    notas:document.getElementById('ef-notas').value.trim(),
+  });
+  save(); closeEditModal(); render(); openPanel(id); toast('Cambios guardados');
+}
+function deletePatient(){
+  const id=parseInt(document.getElementById('ef-id').value);
+  if(!confirm('¿Eliminar este paciente? Esta acción no se puede deshacer.')) return;
+  patients=patients.filter(x=>x.id!==id);
+  save(); closeEditModal(); closePanel(); render(); toast('Paciente eliminado');
+}
+
+// SESSION
+let sessionPatientId=null;
+function openSessionModal(id){
+  sessionPatientId=id;
+  const p=patients.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('session-patient-name').textContent=p.nombre+' '+p.apellido;
+  document.getElementById('s-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-session').classList.remove('hidden');
+}
+function closeSessionModal(){ document.getElementById('modal-session').classList.add('hidden'); }
+function saveSession(){
+  const p=patients.find(x=>x.id===sessionPatientId);
+  if(!p) return;
+  const t=document.getElementById('s-tratamiento').value;
+  if(!t){alert('Seleccioná el tratamiento.');return;}
+  if(!p.sesiones) p.sesiones=[];
+  p.sesiones.push({
+    fecha:document.getElementById('s-fecha').value,
+    tratamiento:t,
+    prof:document.getElementById('s-prof').value,
+    notas:document.getElementById('s-notas').value.trim(),
+    pago:document.getElementById('s-pago').value,
+    monto:parseFloat(document.getElementById('s-monto').value)||0
+  });
+  if(p.pack && document.getElementById('s-pago').value==='pack') p.pack.usadas++;
+  save(); closeSessionModal(); render(); openPanel(sessionPatientId); toast('Sesión registrada');
+}
+
+// PACK
+let packPatientId=null;
+function openPackModal(id){
+  packPatientId=id;
+  const p=patients.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('pack-patient-name').textContent=p.nombre+' '+p.apellido;
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-pack').classList.remove('hidden');
+}
+function closePackModal(){ document.getElementById('modal-pack').classList.add('hidden'); }
+function savePack(){
+  const p=patients.find(x=>x.id===packPatientId);
+  if(!p) return;
+  const tipo=document.getElementById('p-tipo').value;
+  const total=parseInt(document.getElementById('p-total').value);
+  if(!tipo||!total){alert('Completá el tipo y cantidad de sesiones.');return;}
+  p.pack={
+    nombre:tipo, total:total, usadas:0,
+    precio:parseFloat(document.getElementById('p-precio').value)||0,
+    pago:document.getElementById('p-pago').value,
+    fecha:document.getElementById('p-fecha').value
+  };
+  save(); closePackModal(); render(); openPanel(packPatientId); toast('Pack cargado correctamente');
+}
+
+// PANEL
+function openPanel(id){
+  currentPanelId=id;
+  const p=patients.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('dp-avatar').textContent=initials(p);
+  document.getElementById('dp-name').textContent=p.nombre+' '+p.apellido;
+  document.getElementById('dp-age').textContent=calcAge(p.nacimiento)+(p.obra?' · '+p.obra:'');
+  const pct=packPct(p); const r=packRest(p);
+  const fillClass=pct===null?'':pct<=25?'empty':pct<=50?'warn':'';
+  const sessions=(p.sesiones||[]).sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  document.getElementById('panel-body').innerHTML=`
+    <div class="panel-section">
+      <div class="panel-section-title">Datos personales</div>
+      <div class="info-grid">
+        <div class="info-item"><label>DNI</label><span>${p.dni||'—'}</span></div>
+        <div class="info-item"><label>Fecha de nac.</label><span>${fmtDate(p.nacimiento)}</span></div>
+        <div class="info-item"><label>Teléfono</label><span>${p.tel||'—'}</span></div>
+        <div class="info-item"><label>Email</label><span style="word-break:break-all">${p.email||'—'}</span></div>
+        <div class="info-item"><label>Sexo biológico</label><span>${p.sexo||'—'}</span></div>
+        <div class="info-item"><label>Obra social</label><span>${p.obra||'Particular'}</span></div>
+        <div class="info-item" style="grid-column:1/-1"><label>Dirección</label><span>${p.dir||'—'}</span></div>
+        <div class="info-item" style="grid-column:1/-1"><label>Llegó por</label><span>${p.origen||'—'}</span></div>
+      </div>
+    </div>
+    ${(p.alergias||p.meds)?`
+    <div class="panel-section" style="background:var(--danger-light)">
+      <div class="panel-section-title" style="color:var(--danger)">⚠ Alertas médicas</div>
+      ${p.alergias?`<div style="margin-bottom:8px"><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Alergias / contraindicaciones</label><div style="font-size:13px;color:var(--danger);font-weight:500">${p.alergias}</div></div>`:''}
+      ${p.meds?`<div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Medicación actual</label><div style="font-size:13px">${p.meds}</div></div>`:''}
+    </div>`:''}
+    <div class="panel-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="panel-section-title" style="margin-bottom:0">Pack activo</div>
+        <button class="action-btn" onclick="openPackModal(${p.id})"><i class="ti ti-plus" style="font-size:12px"></i> ${p.pack?'Renovar':'Cargar pack'}</button>
+      </div>
+      ${p.pack?`
+        <div class="pack-item">
+          <div><div class="pack-name">${p.pack.nombre}</div><div class="pack-status">${r} sesiones restantes de ${p.pack.total} · $${(p.pack.precio||0).toLocaleString('es-AR')}</div></div>
+          ${estadoBadge(p)}
+        </div>
+        <div style="margin-top:8px">
+          <div class="pack-bar" style="width:100%;height:7px"><div class="pack-fill ${fillClass}" style="width:${pct}%"></div></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">${pct}% restante · Comprado ${fmtDate(p.pack.fecha)}</div>
+        </div>`
+      :`<div class="empty-state"><div style="font-size:24px;opacity:.4;margin-bottom:8px">📦</div>Sin pack activo</div>`}
+    </div>
+    <div class="panel-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="panel-section-title" style="margin-bottom:0">Sesiones (${sessions.length})</div>
+        <button class="action-btn" onclick="openSessionModal(${p.id})"><i class="ti ti-plus" style="font-size:12px"></i> Nueva sesión</button>
+      </div>
+      ${sessions.length?sessions.slice(0,5).map(s=>`
+        <div class="session-row">
+          <div class="session-date">${fmtDate(s.fecha)}</div>
+          <div class="session-info">
+            <div class="session-treat">${s.tratamiento}</div>
+            <div class="session-detail">${s.prof||'—'}${s.notas?' · '+s.notas:''}</div>
+          </div>
+          <span class="badge ${s.pago==='pack'?'badge-green':s.pago==='pendiente'?'badge-warn':'badge-gray'}">${s.pago==='pack'?'Pack':s.pago==='pendiente'?'Pendiente':'$'+s.monto.toLocaleString('es-AR')}</span>
+        </div>`).join('')
+      :`<div class="empty-state"><div style="font-size:24px;opacity:.4;margin-bottom:8px">📋</div>Sin sesiones registradas</div>`}
+    </div>
+    <div class="panel-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="panel-section-title" style="margin-bottom:0">Archivos (fotos, estudios, recetas)</div>
+      </div>
+      <div id="file-section-${p.id}">${renderFileSection(p.id)}</div>
+    </div>
+    ${p.notas?`
+    <div class="panel-section">
+      <div class="panel-section-title">Notas internas</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;background:var(--surface2);padding:10px 12px;border-radius:var(--radius-sm)">${p.notas}</div>
+    </div>`:''}
+    <div class="panel-section" style="border-bottom:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="openSessionModal(${p.id})"><i class="ti ti-plus"></i> Nueva sesión</button>
+        <button class="btn" onclick="openPackModal(${p.id})"><i class="ti ti-package"></i> ${p.pack?'Renovar pack':'Cargar pack'}</button>
+        ${p.tel?`<a href="https://wa.me/${p.tel.replace(/\D/g,'')}" target="_blank" class="btn" style="text-decoration:none"><i class="ti ti-brand-whatsapp"></i> WhatsApp</a>`:''}
+      </div>
+    </div>
+  `;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel(){ document.getElementById('detail-panel').classList.remove('open'); currentPanelId=null; }
+
+function exportCSV(){
+  const headers=['Nombre','Apellido','DNI','Nacimiento','Tel','Email','Obra social','Pack','Sesiones realizadas','Última sesión','Alergias'];
+  const rows=patients.map(p=>{
+    const ls=lastSession(p);
+    return [p.nombre,p.apellido,p.dni,p.nacimiento,p.tel,p.email,p.obra,p.pack?p.pack.nombre:'Sin pack',(p.sesiones||[]).length,ls?ls.fecha:'—',p.alergias||''];
+  });
+  const csv=[headers,...rows].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='pacientes_ferrazzano_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  toast('CSV exportado');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.add('hidden');}}));
+
+// ===================== GOOGLE DRIVE INTEGRATION =====================
+const GOOGLE_CLIENT_ID = '818411645724-ia0ch8code3lcuenu2scabctfippbofq.apps.googleusercontent.com';
+const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_ROOT_FOLDER_KEY = 'cf_drive_root_folder_id';
+const DRIVE_PATIENT_FOLDERS_KEY = 'cf_drive_patient_folders';
+
+let gAccessToken = null;
+let tokenClient = null;
+let driveRootFolderId = localStorage.getItem(DRIVE_ROOT_FOLDER_KEY) || null;
+let patientFolders = JSON.parse(localStorage.getItem(DRIVE_PATIENT_FOLDERS_KEY) || '{}');
+let localFilesCache = JSON.parse(localStorage.getItem('cf_files_meta') || '{}'); // {patientId: [{id,name,mimeType,createdTime,category}]}
+
+function initGoogleAuth(){
+  if(typeof google === 'undefined' || !google.accounts){ setTimeout(initGoogleAuth, 300); return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPES,
+    callback: (resp) => {
+      if(resp.access_token){
+        gAccessToken = resp.access_token;
+        sessionStorage.setItem('cf_drive_token', gAccessToken);
+        renderDriveStatus();
+        toast('Conectado a Google Drive');
+        ensureRootFolder().then(()=>{ if(currentPanelId) openPanel(currentPanelId); });
+      }
+    }
+  });
+  const cached = sessionStorage.getItem('cf_drive_token');
+  if(cached){ gAccessToken = cached; }
+  renderDriveStatus();
+}
+
+function connectDrive(){
+  if(!tokenClient){ toast('Cargando Google...'); setTimeout(connectDrive, 500); return; }
+  tokenClient.requestAccessToken();
+}
+
+function disconnectDrive(){
+  gAccessToken = null;
+  sessionStorage.removeItem('cf_drive_token');
+  renderDriveStatus();
+  toast('Desconectado de Google Drive');
+}
+
+function renderDriveStatus(){
+  const wrap = document.getElementById('drive-status-wrap');
+  if(!wrap) return;
+  if(gAccessToken){
+    wrap.innerHTML = `<div class="drive-status connected"><i class="ti ti-circle-check"></i> Drive conectado</div>`;
+  } else {
+    wrap.innerHTML = `<button class="btn drive-connect-btn" onclick="connectDrive()"><i class="ti ti-brand-google-drive"></i> Conectar Google Drive</button>`;
+  }
+}
+
+async function driveFetch(url, options={}){
+  if(!gAccessToken) throw new Error('No conectado a Drive');
+  const res = await fetch(url, {
+    ...options,
+    headers: { ...(options.headers||{}), 'Authorization': 'Bearer ' + gAccessToken }
+  });
+  if(res.status === 401){
+    gAccessToken = null;
+    sessionStorage.removeItem('cf_drive_token');
+    renderDriveStatus();
+    throw new Error('Sesión de Drive expirada, reconectá.');
+  }
+  return res;
+}
+
+async function ensureRootFolder(){
+  if(driveRootFolderId) return driveRootFolderId;
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("name='Clinica Ferrazzano Sistema' and mimeType='application/vnd.google-apps.folder' and trashed=false")}&fields=files(id,name)`);
+  const data = await res.json();
+  if(data.files && data.files.length){
+    driveRootFolderId = data.files[0].id;
+  } else {
+    const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name:'Clinica Ferrazzano Sistema', mimeType:'application/vnd.google-apps.folder' })
+    });
+    const created = await createRes.json();
+    driveRootFolderId = created.id;
+  }
+  localStorage.setItem(DRIVE_ROOT_FOLDER_KEY, driveRootFolderId);
+  return driveRootFolderId;
+}
+
+async function ensurePatientFolder(patientId, patientName){
+  if(patientFolders[patientId]) return patientFolders[patientId];
+  const rootId = await ensureRootFolder();
+  const folderName = `Paciente - ${patientName}`;
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name='${folderName.replace(/'/g,"\\'")}' and '${rootId}' in parents and trashed=false`)}&fields=files(id,name)`);
+  const data = await res.json();
+  let folderId;
+  if(data.files && data.files.length){
+    folderId = data.files[0].id;
+  } else {
+    const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name: folderName, mimeType:'application/vnd.google-apps.folder', parents:[rootId] })
+    });
+    const created = await createRes.json();
+    folderId = created.id;
+  }
+  patientFolders[patientId] = folderId;
+  localStorage.setItem(DRIVE_PATIENT_FOLDERS_KEY, JSON.stringify(patientFolders));
+  return folderId;
+}
+
+async function uploadFileToDrive(patientId, patientName, file, category){
+  if(!gAccessToken){ alert('Primero conectá Google Drive desde el botón en la barra lateral.'); return; }
+  const folderId = await ensurePatientFolder(patientId, patientName);
+  const metadata = { name: `[${category}] ${file.name}`, parents:[folderId] };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], {type:'application/json'}));
+  form.append('file', file);
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,createdTime,webViewLink,thumbnailLink', {
+    method:'POST',
+    headers:{ 'Authorization':'Bearer '+gAccessToken },
+    body: form
+  });
+  const data = await res.json();
+  if(!data.id) throw new Error('Error al subir archivo');
+  if(!localFilesCache[patientId]) localFilesCache[patientId] = [];
+  localFilesCache[patientId].unshift({ id:data.id, name:file.name, mimeType:data.mimeType, createdTime:data.createdTime, category, webViewLink:data.webViewLink, thumbnailLink:data.thumbnailLink });
+  localStorage.setItem('cf_files_meta', JSON.stringify(localFilesCache));
+  return data;
+}
+
+async function handleFileUpload(patientId, fileList, category){
+  const p = patients.find(x=>x.id===patientId);
+  if(!p) return;
+  const zone = document.getElementById('upload-zone-'+patientId);
+  if(zone) zone.innerHTML = `<div class="uploading-indicator"><i class="ti ti-loader-2"></i> Subiendo ${fileList.length} archivo${fileList.length>1?'s':''}...</div>`;
+  let success = 0;
+  for(const file of fileList){
+    try{
+      await uploadFileToDrive(patientId, p.nombre+' '+p.apellido, file, category);
+      success++;
+    }catch(e){
+      console.error(e);
+      alert('Error subiendo '+file.name+': '+e.message);
+    }
+  }
+  if(success>0) toast(success+' archivo'+(success!==1?'s':'')+' subido'+(success!==1?'s':'')+' a Drive');
+  openPanel(patientId);
+}
+
+function renderFileSection(patientId){
+  if(!gAccessToken){
+    return `<div class="empty-state" style="padding:24px 12px">
+      <div style="font-size:24px;opacity:.4;margin-bottom:6px">🔒</div>
+      Conectá Google Drive desde la barra lateral para subir y ver archivos de este paciente.
+    </div>`;
+  }
+  const files = localFilesCache[patientId] || [];
+  const categories = ['Todos','Foto','Estudio','Receta','Consentimiento','Otro'];
+  let html = `
+    <div class="file-upload-zone" id="upload-zone-${patientId}"
+      onclick="document.getElementById('file-input-${patientId}').click()"
+      ondragover="event.preventDefault();this.classList.add('dragover')"
+      ondragleave="this.classList.remove('dragover')"
+      ondrop="event.preventDefault();this.classList.remove('dragover');handleFileUpload(${patientId}, event.dataTransfer.files, document.getElementById('upload-cat-${patientId}').value)">
+      <i class="ti ti-cloud-upload"></i>
+      <div class="label">Click o arrastrá archivos aquí</div>
+      <div class="sub">Fotos, estudios, recetas — se suben a Drive</div>
+    </div>
+    <input type="file" id="file-input-${patientId}" multiple accept="image/*,.pdf,.doc,.docx" style="display:none" onchange="handleFileUpload(${patientId}, this.files, document.getElementById('upload-cat-${patientId}').value)">
+    <div style="margin-bottom:10px">
+      <select id="upload-cat-${patientId}" style="width:auto;font-size:12px;padding:5px 8px">
+        <option value="Foto">Categoría: Foto</option>
+        <option value="Estudio">Categoría: Estudio</option>
+        <option value="Receta">Categoría: Receta</option>
+        <option value="Consentimiento">Categoría: Consentimiento</option>
+        <option value="Otro">Categoría: Otro</option>
+      </select>
+    </div>`;
+
+  if(!files.length){
+    html += `<div class="empty-state" style="padding:16px"><div style="font-size:22px;opacity:.4;margin-bottom:4px">📂</div>Sin archivos todavía</div>`;
+  } else {
+    html += `<div class="file-grid">` + files.map(f=>{
+      const isImage = f.mimeType && f.mimeType.startsWith('image/');
+      const dateStr = f.createdTime ? new Date(f.createdTime).toLocaleDateString('es-AR',{day:'2-digit',month:'short'}) : '';
+      return `<div class="file-card" onclick="window.open('${f.webViewLink||('https://drive.google.com/file/d/'+f.id+'/view')}','_blank')" title="${f.name}">
+        ${isImage && f.thumbnailLink ? `<img src="${f.thumbnailLink}" alt="${f.name}">` : `<i class="ti ${isImage?'ti-photo':'ti-file-text'} ic"></i><div class="fname">${f.name.length>18?f.name.slice(0,16)+'…':f.name}</div>`}
+        <div class="fdate">${f.category} · ${dateStr}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+  return html;
+}
+
+initGoogleAuth();
+checkSession();
+</script>
+</body>
+</html>

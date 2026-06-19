@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Reportes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --blue:#3b6ea5;--blue-light:#e8f0f9;
+  --gold:#b8924a;--gold-light:#f7f1e3;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010;--blue-light:#1a2530;--gold-light:#2a2418}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+a.nav-item{text-decoration:none}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:18px;width:fit-content}
+.tabs button{padding:7px 16px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-weight:500}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.hero-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.hero-card.accent{background:linear-gradient(135deg, var(--accent) 0%, #1f5240 100%);color:#fff;border:none}
+.hero-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-bottom:8px}
+.hero-value{font-size:24px;font-weight:600;line-height:1}
+.hero-sub{font-size:12px;margin-top:6px;opacity:.85}
+.hero-sub.up{color:var(--accent)}
+.hero-sub.down{color:var(--danger)}
+.hero-card:not(.accent) .hero-label{color:var(--text3)}
+.hero-card:not(.accent) .hero-sub{color:var(--text3)}
+.hero-card:not(.accent) .hero-sub.up{color:var(--accent)}
+.hero-card:not(.accent) .hero-sub.down{color:var(--danger)}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.panel-title i{color:var(--accent);font-size:17px}
+
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding:10px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar{width:100%;max-width:42px;background:var(--accent-mid);border-radius:4px 4px 0 0;transition:height .3s;min-height:2px}
+.bar-label{font-size:10.5px;color:var(--text3);text-align:center}
+.bar-value{font-size:10px;color:var(--text2);font-weight:600}
+
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.rank-row:last-child{border-bottom:none}
+.rank-pos{width:20px;font-size:12px;color:var(--text3);font-weight:600}
+.rank-name{font-size:13px;flex:1;min-width:0}
+.rank-name .sub{font-size:11px;color:var(--text3);margin-top:1px}
+.rank-bar-wrap{flex:2;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;max-width:160px}
+.rank-bar{height:100%;background:var(--accent-mid);border-radius:4px}
+.rank-value{font-size:12.5px;font-weight:600;min-width:90px;text-align:right}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:10px 14px;font-size:13px;border-top:1px solid var(--border)}
+.amount{font-weight:600}
+.amount.up{color:var(--accent)}
+.amount.down{color:var(--danger)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-warn{background:var(--warning-light);color:var(--warning)}
+
+.dash-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.empty-state{padding:30px;text-align:center;color:var(--text3);font-size:13px}
+@media(max-width:900px){ .dash-grid-2{grid-template-columns:1fr} .hero-stats{grid-template-columns:repeat(2,1fr)} }
+
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .clinic{font-size:17px}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:14px;outline:none}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item"><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item"><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item"><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item"><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item"><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item active"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <a href="clinica_ferrazzano_configuracion.html" class="nav-item"><i class="ti ti-settings"></i> Configuración</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Reportes</div>
+        <div class="topbar-sub" id="reportes-sub">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <select id="period-select" onchange="render()" style="width:auto;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2)">
+          <option value="3">Últimos 3 meses</option>
+          <option value="6" selected>Últimos 6 meses</option>
+          <option value="12">Últimos 12 meses</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="tabs">
+        <button id="tab-financiero" class="active" onclick="setTab('financiero')">Financiero</button>
+        <button id="tab-tratamientos" onclick="setTab('tratamientos')">Tratamientos</button>
+        <button id="tab-pacientes" onclick="setTab('pacientes')">Pacientes</button>
+        <button id="tab-equipo" onclick="setTab('equipo')">Equipo</button>
+      </div>
+
+      <div id="tab-content"></div>
+    </div>
+  </div>
+</div>
+</div><!-- /#app-root -->
+
+<script>
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026';
+function checkSession(){ if(sessionStorage.getItem(LOGIN_SESSION_KEY)==='ok'){ showApp(); } else { document.getElementById('login-pass').focus(); } }
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){ sessionStorage.setItem(LOGIN_SESSION_KEY,'ok'); showApp(); }
+  else { document.getElementById('login-error').textContent='Contraseña incorrecta. Intentá de nuevo.'; document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); }
+}
+function showApp(){ document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-root').classList.remove('hidden'); loadData(); }
+function logout(){ sessionStorage.removeItem(LOGIN_SESSION_KEY); location.reload(); }
+
+let patients = [], payments = [], stock = [], profs = [], workdays = {};
+let currentTab = 'financiero';
+
+function safeParse(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; }
+}
+function fmtMoney(n){ return '$' + Math.round(n||0).toLocaleString('es-AR'); }
+function monthsBack(n){
+  const arr = [];
+  const now = new Date();
+  for(let i=n-1;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    arr.push({ym: d.toISOString().slice(0,7), label: d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''), year: d.getFullYear()});
+  }
+  return arr;
+}
+
+function loadData(){
+  patients = safeParse('cf_patients_v2', []);
+  payments = safeParse('cf_payments_v1', []);
+  stock = safeParse('cf_stock_v1', []);
+  profs = safeParse('cf_profs_v1', []);
+  workdays = safeParse('cf_workdays_v1', {});
+  document.getElementById('reportes-sub').textContent = 'Análisis de rentabilidad y desempeño';
+  render();
+}
+
+function setTab(t){
+  currentTab = t;
+  ['financiero','tratamientos','pacientes','equipo'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===t));
+  render();
+}
+
+function render(){
+  const months = parseInt(document.getElementById('period-select').value);
+  const periodMonths = monthsBack(months);
+  if(currentTab==='financiero') renderFinanciero(periodMonths);
+  else if(currentTab==='tratamientos') renderTratamientos(periodMonths);
+  else if(currentTab==='pacientes') renderPacientes(periodMonths);
+  else renderEquipo(periodMonths);
+}
+
+function paymentsInMonth(ym){
+  return payments.filter(p=>p.fecha && p.fecha.startsWith(ym));
+}
+
+// ===== TAB: FINANCIERO =====
+function renderFinanciero(periodMonths){
+  const monthlyRevenue = periodMonths.map(m=>({...m, total: paymentsInMonth(m.ym).reduce((s,p)=>s+p.monto,0), count: paymentsInMonth(m.ym).length}));
+  const currentMonth = monthlyRevenue[monthlyRevenue.length-1];
+  const prevMonth = monthlyRevenue[monthlyRevenue.length-2];
+  const growth = prevMonth && prevMonth.total>0 ? Math.round(((currentMonth.total-prevMonth.total)/prevMonth.total)*100) : null;
+
+  const totalPeriod = monthlyRevenue.reduce((s,m)=>s+m.total,0);
+  const avgTicket = payments.length ? Math.round(payments.reduce((s,p)=>s+p.monto,0)/payments.length) : 0;
+
+  const totalPending = payments.reduce((s,p)=>{
+    if(p.forma==='financiado' && p.cuotasDetalle) return s + p.cuotasDetalle.filter(c=>!c.pagada).reduce((s2,c)=>s2+c.monto,0);
+    return s;
+  },0);
+
+  const maxRev = Math.max(...monthlyRevenue.map(m=>m.total), 1);
+
+  let html = `
+    <div class="hero-stats">
+      <div class="hero-card accent">
+        <div class="hero-label">Facturación este mes</div>
+        <div class="hero-value">${fmtMoney(currentMonth.total)}</div>
+        <div class="hero-sub">${growth!==null ? (growth>=0?'↑ ':'↓ ')+Math.abs(growth)+'% vs mes anterior' : 'Sin datos del mes anterior'}</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Total del período</div>
+        <div class="hero-value">${fmtMoney(totalPeriod)}</div>
+        <div class="hero-sub">últimos ${periodMonths.length} meses</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Ticket promedio</div>
+        <div class="hero-value">${fmtMoney(avgTicket)}</div>
+        <div class="hero-sub">por pago registrado</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Saldo por cobrar</div>
+        <div class="hero-value">${fmtMoney(totalPending)}</div>
+        <div class="hero-sub down">financiación pendiente</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><i class="ti ti-chart-line"></i> Facturación mensual</div></div>
+      <div class="bar-chart">
+        ${monthlyRevenue.map(m=>`
+          <div class="bar-col">
+            <div class="bar-value">${m.total>0?fmtMoney(m.total):''}</div>
+            <div class="bar" style="height:${Math.max(2,Math.round((m.total/maxRev)*120))}px"></div>
+            <div class="bar-label">${m.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><i class="ti ti-credit-card"></i> Formas de pago</div></div>
+        ${renderFormasPago()}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><i class="ti ti-clock-exclamation"></i> Cuotas pendientes</div></div>
+        ${renderCuotasPendientes()}
+      </div>
+    </div>
+  `;
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+function renderFormasPago(){
+  const counts = {completo:0, tarjeta:0, financiado:0};
+  const totals = {completo:0, tarjeta:0, financiado:0};
+  payments.forEach(p=>{ if(counts[p.forma]!==undefined){ counts[p.forma]++; totals[p.forma]+=p.monto; } });
+  const labels = {completo:'Pago completo', tarjeta:'Tarjeta en cuotas', financiado:'Financiado por clínica'};
+  const max = Math.max(...Object.values(totals), 1);
+  if(!payments.length) return '<div class="empty-state">Sin pagos registrados</div>';
+  return Object.keys(labels).map(k=>`
+    <div class="rank-row">
+      <div class="rank-name">${labels[k]}<div class="sub">${counts[k]} pago${counts[k]!==1?'s':''}</div></div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((totals[k]/max)*100)}%"></div></div>
+      <div class="rank-value">${fmtMoney(totals[k])}</div>
+    </div>`).join('');
+}
+
+function renderCuotasPendientes(){
+  const pending = [];
+  payments.forEach(p=>{
+    if(p.cuotasDetalle){
+      p.cuotasDetalle.forEach(c=>{ if(!c.pagada) pending.push({paciente:p.paciente, monto:c.monto, fecha:c.fecha}); });
+    }
+  });
+  if(!pending.length) return '<div class="empty-state">No hay cuotas pendientes 🎉</div>';
+  pending.sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+  return pending.slice(0,6).map(c=>{
+    const overdue = new Date(c.fecha) < new Date();
+    return `<div class="rank-row">
+      <div class="rank-name">${c.paciente}<div class="sub">${new Date(c.fecha+'T12:00').toLocaleDateString('es-AR',{day:'2-digit',month:'short'})}</div></div>
+      <span class="badge ${overdue?'badge-red':'badge-warn'}" style="margin-right:8px">${overdue?'Vencida':'Próxima'}</span>
+      <div class="rank-value">${fmtMoney(c.monto)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== TAB: TRATAMIENTOS =====
+function renderTratamientos(periodMonths){
+  const ymSet = periodMonths.map(m=>m.ym);
+  const periodPayments = payments.filter(p=>p.fecha && ymSet.includes(p.fecha.slice(0,7)));
+  const byTreatment = {};
+  periodPayments.forEach(p=>{
+    const key = (p.concepto||'Otro').replace(/\s*x\d+$/i,'').trim();
+    if(!byTreatment[key]) byTreatment[key] = {total:0, count:0};
+    byTreatment[key].total += p.monto;
+    byTreatment[key].count++;
+  });
+  const sorted = Object.entries(byTreatment).sort((a,b)=>b[1].total-a[1].total);
+  const totalRevenue = sorted.reduce((s,[,v])=>s+v.total,0);
+  const max = sorted.length ? sorted[0][1].total : 1;
+
+  let html = `
+    <div class="hero-stats">
+      <div class="hero-card accent">
+        <div class="hero-label">Tratamiento líder</div>
+        <div class="hero-value" style="font-size:18px">${sorted.length?sorted[0][0]:'—'}</div>
+        <div class="hero-sub">${sorted.length?fmtMoney(sorted[0][1].total)+' facturados':''}</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Tipos de tratamiento</div>
+        <div class="hero-value">${sorted.length}</div>
+        <div class="hero-sub">activos en el período</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Total facturado</div>
+        <div class="hero-value">${fmtMoney(totalRevenue)}</div>
+        <div class="hero-sub">${periodPayments.length} ventas</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Ticket promedio</div>
+        <div class="hero-value">${fmtMoney(periodPayments.length?totalRevenue/periodPayments.length:0)}</div>
+        <div class="hero-sub">por venta</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><i class="ti ti-trophy"></i> Ranking por facturación</div></div>
+      ${!sorted.length ? '<div class="empty-state">Sin datos en este período</div>' : sorted.map(([name,v],i)=>`
+        <div class="rank-row">
+          <div class="rank-pos">#${i+1}</div>
+          <div class="rank-name">${name}<div class="sub">${v.count} venta${v.count!==1?'s':''} · ticket prom. ${fmtMoney(v.total/v.count)}</div></div>
+          <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((v.total/max)*100)}%"></div></div>
+          <div class="rank-value">${fmtMoney(v.total)}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><i class="ti ti-package"></i> Insumos más utilizados (todo el historial)</div></div>
+      ${renderInsumosTop()}
+    </div>
+  `;
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+function renderInsumosTop(){
+  const usageLog = safeParse('cf_stock_usage_v1', []);
+  if(!usageLog.length) return '<div class="empty-state">Sin historial de uso de insumos</div>';
+  const byProduct = {};
+  usageLog.forEach(u=>{ byProduct[u.pid] = (byProduct[u.pid]||0) + u.cantidad; });
+  const sorted = Object.entries(byProduct).map(([pid,qty])=>{
+    const prod = stock.find(s=>s.id===parseInt(pid));
+    return prod ? {nombre:prod.nombre, unidad:prod.unidad, qty} : null;
+  }).filter(Boolean).sort((a,b)=>b.qty-a.qty).slice(0,6);
+  if(!sorted.length) return '<div class="empty-state">Sin datos de insumos</div>';
+  const max = sorted[0].qty;
+  return sorted.map(s=>`
+    <div class="rank-row">
+      <div class="rank-name">${s.nombre}</div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((s.qty/max)*100)}%"></div></div>
+      <div class="rank-value">${s.qty} ${s.unidad}</div>
+    </div>`).join('');
+}
+
+// ===== TAB: PACIENTES =====
+function renderPacientes(periodMonths){
+  const totalPatients = patients.length;
+  const withPack = patients.filter(p=>p.pack && (p.pack.total-p.pack.usadas)>0).length;
+  const withAlert = patients.filter(p=>p.alergias).length;
+
+  // LTV: total facturado por paciente
+  const byPatient = {};
+  payments.forEach(p=>{
+    byPatient[p.paciente] = (byPatient[p.paciente]||0) + p.monto;
+  });
+  const ltvSorted = Object.entries(byPatient).sort((a,b)=>b[1]-a[1]);
+  const avgLTV = ltvSorted.length ? Math.round(ltvSorted.reduce((s,[,v])=>s+v,0)/ltvSorted.length) : 0;
+  const maxLTV = ltvSorted.length ? ltvSorted[0][1] : 1;
+
+  // Origen
+  const byOrigin = {};
+  patients.forEach(p=>{ const o = p.origen||'Sin especificar'; byOrigin[o] = (byOrigin[o]||0)+1; });
+  const originSorted = Object.entries(byOrigin).sort((a,b)=>b[1]-a[1]);
+  const maxOrigin = originSorted.length ? originSorted[0][1] : 1;
+
+  let html = `
+    <div class="hero-stats">
+      <div class="hero-card accent">
+        <div class="hero-label">Pacientes totales</div>
+        <div class="hero-value">${totalPatients}</div>
+        <div class="hero-sub">${withPack} con pack activo</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Valor promedio (LTV)</div>
+        <div class="hero-value">${fmtMoney(avgLTV)}</div>
+        <div class="hero-sub">facturado por paciente</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Con alertas médicas</div>
+        <div class="hero-value">${withAlert}</div>
+        <div class="hero-sub">requieren atención especial</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Paciente top</div>
+        <div class="hero-value" style="font-size:16px">${ltvSorted.length?ltvSorted[0][0]:'—'}</div>
+        <div class="hero-sub">${ltvSorted.length?fmtMoney(ltvSorted[0][1]):''}</div>
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><i class="ti ti-crown"></i> Pacientes por valor (LTV)</div></div>
+        ${!ltvSorted.length ? '<div class="empty-state">Sin datos de facturación</div>' : ltvSorted.slice(0,8).map(([name,val],i)=>`
+          <div class="rank-row">
+            <div class="rank-pos">#${i+1}</div>
+            <div class="rank-name">${name}</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((val/maxLTV)*100)}%"></div></div>
+            <div class="rank-value">${fmtMoney(val)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><i class="ti ti-share"></i> Cómo nos conocieron</div></div>
+        ${!originSorted.length ? '<div class="empty-state">Sin datos de origen</div>' : originSorted.map(([name,count])=>`
+          <div class="rank-row">
+            <div class="rank-name">${name}</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((count/maxOrigin)*100)}%"></div></div>
+            <div class="rank-value">${count} paciente${count!==1?'s':''}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+// ===== TAB: EQUIPO =====
+function renderEquipo(periodMonths){
+  const currentMonth = new Date().toISOString().slice(0,7);
+
+  function calcEarnings(profId, ym){
+    const prof = profs.find(p=>p.id===profId);
+    if(!prof || !workdays[profId]) return {days:0, homes:0, total:0};
+    let days=0, homes=0;
+    Object.keys(workdays[profId]).forEach(iso=>{
+      if(iso.startsWith(ym) && workdays[profId][iso].worked){
+        days++;
+        homes += workdays[profId][iso].domicilios||0;
+      }
+    });
+    return {days, homes, total: days*prof.jornada + homes*prof.domicilio};
+  }
+
+  const profStats = profs.map(p=>({...p, ...calcEarnings(p.id, currentMonth)}));
+  const totalPayroll = profStats.reduce((s,p)=>s+p.total,0);
+  const totalDays = profStats.reduce((s,p)=>s+p.days,0);
+  const totalHomes = profStats.reduce((s,p)=>s+p.homes,0);
+  const maxTotal = Math.max(...profStats.map(p=>p.total), 1);
+
+  // Revenue per professional needs treatment->prof mapping from payments, approximate via concepto match isn't reliable, so we use days worked as proxy ranking instead
+  let html = `
+    <div class="hero-stats">
+      <div class="hero-card accent">
+        <div class="hero-label">Honorarios este mes</div>
+        <div class="hero-value">${fmtMoney(totalPayroll)}</div>
+        <div class="hero-sub">${profs.length} profesionales</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Días trabajados</div>
+        <div class="hero-value">${totalDays}</div>
+        <div class="hero-sub">total del equipo</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Domicilios</div>
+        <div class="hero-value">${totalHomes}</div>
+        <div class="hero-sub">realizados este mes</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-label">Costo promedio/día</div>
+        <div class="hero-value">${fmtMoney(totalDays?totalPayroll/totalDays:0)}</div>
+        <div class="hero-sub">por jornada trabajada</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><i class="ti ti-id-badge"></i> Honorarios por profesional (mes actual)</div></div>
+      ${!profStats.length ? '<div class="empty-state">Sin profesionales registrados</div>' : profStats.sort((a,b)=>b.total-a.total).map(p=>`
+        <div class="rank-row">
+          <div class="rank-name">${p.nombre}<div class="sub">${p.especialidad} · ${p.days} días, ${p.homes} domicilios</div></div>
+          <div class="rank-bar-wrap"><div class="rank-bar" style="width:${Math.round((p.total/maxTotal)*100)}%"></div></div>
+          <div class="rank-value">${fmtMoney(p.total)}</div>
+        </div>`).join('')}
+    </div>
+  `;
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+checkSession();
+</script>
+</body>
+</html>

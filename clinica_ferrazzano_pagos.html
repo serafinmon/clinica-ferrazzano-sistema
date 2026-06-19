@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Pagos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --blue:#3b6ea5;--blue-light:#e8f0f9;
+  --gold:#b8924a;--gold-light:#f7f1e3;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010;--blue-light:#1a2530;--gold-light:#2a2418}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+a.nav-item{text-decoration:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative;width:230px}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;color:var(--text);outline:none}
+.search-wrap input:focus{border-color:var(--accent-mid);background:var(--surface)}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#235c43}
+.btn i{font-size:15px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:18px;width:fit-content}
+.tabs button{padding:7px 16px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-weight:500}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-sub.warn{color:var(--warning)}
+.stat-sub.danger{color:var(--danger)}
+.stat-sub.up{color:var(--accent)}
+
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-warn{background:var(--warning-light);color:var(--warning)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.badge-gold{background:var(--gold-light);color:var(--gold)}
+.pat-name{font-weight:500}
+.pat-sub{font-size:11px;color:var(--text3)}
+.action-btn{padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.action-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+.amount{font-weight:600}
+.amount.danger{color:var(--danger)}
+.amount.ok{color:var(--accent)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.close-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-mid);background:var(--surface)}
+.autocomplete-wrap{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:4px;max-height:160px;overflow-y:auto;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.1);display:none}
+.autocomplete-list.show{display:block}
+.autocomplete-item{padding:8px 12px;cursor:pointer;font-size:13px}
+.autocomplete-item:hover{background:var(--surface2)}
+.autocomplete-item .sub{font-size:11px;color:var(--text3)}
+.financing-detail{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--text2);margin-top:4px;display:none}
+.financing-detail.show{display:block}
+.payment-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.payment-row:last-child{border-bottom:none}
+.payment-date{font-size:11px;color:var(--text3);min-width:62px;padding-top:2px}
+.payment-info{flex:1}
+.empty-state{padding:36px 20px;text-align:center;color:var(--text3)}
+.empty-state .ic{font-size:28px;margin-bottom:8px;display:block;opacity:.4}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .clinic{font-size:17px}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+        <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item "><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item "><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item "><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item "><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item active"><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item "><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <div class="nav-item"><i class="ti ti-settings"></i> Configuración</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Packs y pagos</div>
+        <div class="topbar-sub" id="pagos-sub">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" id="search-input" placeholder="Buscar paciente..." oninput="render()">
+        </div>
+        <button class="btn" onclick="exportCSV()"><i class="ti ti-download"></i></button>
+        <button class="btn btn-primary" onclick="openNewPayment()"><i class="ti ti-plus"></i> Registrar pago</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Facturado este mes</div><div class="stat-value" id="stat-month">—</div><div class="stat-sub up" id="stat-month-sub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Saldo pendiente total</div><div class="stat-value" id="stat-pending">—</div><div class="stat-sub warn">a cobrar (financiación)</div></div>
+        <div class="stat-card"><div class="stat-label">Packs activos</div><div class="stat-value" id="stat-packs">—</div><div class="stat-sub">con sesiones disponibles</div></div>
+        <div class="stat-card"><div class="stat-label">Cuotas por vencer</div><div class="stat-value" id="stat-cuotas">—</div><div class="stat-sub warn">próximos 7 días</div></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-pagos" class="active" onclick="setTab('pagos')">Historial de pagos</button>
+        <button id="tab-saldos" onclick="setTab('saldos')">Saldos pendientes</button>
+        <button id="tab-packs" onclick="setTab('packs')">Packs activos</button>
+      </div>
+
+      <div id="tab-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRAR PAGO -->
+<div class="modal-overlay hidden" id="modal-payment">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar pago</span>
+      <button class="close-btn" onclick="closePaymentModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full autocomplete-wrap">
+          <label>Paciente *</label>
+          <input id="pay-paciente" placeholder="Buscar paciente..." oninput="searchPatientAC()" autocomplete="off">
+          <input type="hidden" id="pay-paciente-id">
+          <div class="autocomplete-list" id="ac-list"></div>
+        </div>
+        <div class="form-group full"><label>Concepto</label>
+          <select id="pay-concepto"><option value="">—</option><option>Pellet Hormonal x2</option><option>Pellet Hormonal x3</option><option>Sueroterapia x5</option><option>Sueroterapia x10</option><option>PRP Facial x4</option><option>PRP Capilar x7</option><option>Células madre x3</option><option>Sesión individual</option><option>Consulta médica</option><option>Otro</option></select>
+        </div>
+        <div class="form-group"><label>Monto total ($) *</label><input id="pay-monto" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Fecha *</label><input id="pay-fecha" type="date"></div>
+        <div class="form-group full"><label>Forma de pago</label>
+          <select id="pay-forma" onchange="toggleFinancingDetail()">
+            <option value="completo">Pago completo (efectivo/transferencia)</option>
+            <option value="tarjeta">Tarjeta de crédito en cuotas</option>
+            <option value="financiado">Financiado por la clínica</option>
+          </select>
+        </div>
+        <div class="form-group full financing-detail" id="card-detail">
+          <label>Cantidad de cuotas (tarjeta)</label>
+          <input id="pay-cuotas-tarjeta" type="number" min="1" max="24" placeholder="Ej: 3, 6, 12">
+        </div>
+        <div class="form-group full financing-detail" id="financ-detail">
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-group"><label>Adelanto / seña ($)</label><input id="pay-adelanto" type="number" min="0" placeholder="0"></div>
+            <div class="form-group"><label>Cuotas a clínica</label><input id="pay-cuotas-financ" type="number" min="1" max="12" placeholder="Ej: 2, 3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closePaymentModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePayment()"><i class="ti ti-check"></i> Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER DETALLE -->
+<div class="modal-overlay hidden" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="detail-title">Detalle</span>
+      <button class="close-btn" onclick="closeDetailModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeDetailModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /#app-root -->
+
+<script>
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026';
+function checkSession(){ if(sessionStorage.getItem(LOGIN_SESSION_KEY)==='ok'){ showApp(); } else { document.getElementById('login-pass').focus(); } }
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){ sessionStorage.setItem(LOGIN_SESSION_KEY,'ok'); showApp(); }
+  else { document.getElementById('login-error').textContent='Contraseña incorrecta. Intentá de nuevo.'; document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); }
+}
+function showApp(){ document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-root').classList.remove('hidden'); loadAll(); }
+function logout(){ sessionStorage.removeItem(LOGIN_SESSION_KEY); location.reload(); }
+
+const PATIENTS_KEY = 'cf_patients_v2';
+const PAYMENTS_KEY = 'cf_payments_v1';
+let patients = [];
+let payments = [];
+let currentTab = 'pagos';
+
+const SAMPLE_PATIENTS_FALLBACK = [
+  {id:1,nombre:'Valentina',apellido:'Rossi',tel:'+54 9 11 5523-1102'},
+  {id:2,nombre:'Gabriela',apellido:'Méndez',tel:'+54 9 11 6612-0043'},
+  {id:3,nombre:'Carolina',apellido:'Ferretti',tel:'+54 9 11 4478-9921'},
+  {id:4,nombre:'Luciana',apellido:'Torres',tel:'+54 9 11 3391-2255'},
+  {id:5,nombre:'Martín',apellido:'Aguirre',tel:'+54 9 11 2234-7788'},
+  {id:6,nombre:'Sofía',apellido:'Blanco',tel:'+54 9 11 7765-4432'},
+];
+
+function todayISO(){ return new Date().toISOString().split('T')[0]; }
+function addDaysISO(daysOffset){ return new Date(Date.now()+daysOffset*86400000).toISOString().split('T')[0]; }
+
+function genSamplePayments(){
+  return [
+    {id:1,pacienteId:1,paciente:'Valentina Rossi',concepto:'Pellet Hormonal x3',monto:85000,fecha:addDaysISO(-15),forma:'completo',cuotasTarjeta:null,adelanto:null,cuotasFinanc:null,sesionesTotal:3,sesionesUsadas:1},
+    {id:2,pacienteId:2,paciente:'Gabriela Méndez',concepto:'Sueroterapia x5',monto:45000,fecha:addDaysISO(-22),forma:'tarjeta',cuotasTarjeta:3,adelanto:null,cuotasFinanc:null,sesionesTotal:5,sesionesUsadas:4},
+    {id:3,pacienteId:3,paciente:'Carolina Ferretti',concepto:'PRP Facial x4',monto:120000,fecha:addDaysISO(-10),forma:'tarjeta',cuotasTarjeta:6,adelanto:null,cuotasFinanc:null,sesionesTotal:4,sesionesUsadas:2},
+    {id:4,pacienteId:6,paciente:'Sofía Blanco',concepto:'Sueroterapia x3',monto:27000,fecha:addDaysISO(-30),forma:'completo',cuotasTarjeta:null,adelanto:null,cuotasFinanc:null,sesionesTotal:3,sesionesUsadas:3},
+    {id:5,pacienteId:4,paciente:'Luciana Torres',concepto:'PRP Capilar x7',monto:450000,fecha:todayISO(),forma:'financiado',cuotasTarjeta:null,adelanto:150000,cuotasFinanc:3,sesionesTotal:7,sesionesUsadas:0,
+      cuotasDetalle:[
+        {nro:1,monto:150000,fecha:todayISO(),pagada:true},
+        {nro:2,monto:150000,fecha:addDaysISO(30),pagada:false},
+        {nro:3,monto:150000,fecha:addDaysISO(60),pagada:false}
+      ]},
+    {id:6,pacienteId:5,paciente:'Martín Aguirre',concepto:'Pellet Hormonal x2',monto:70000,fecha:addDaysISO(-5),forma:'completo',cuotasTarjeta:null,adelanto:null,cuotasFinanc:null,sesionesTotal:2,sesionesUsadas:0},
+  ];
+}
+
+function loadAll(){
+  const ps = localStorage.getItem(PATIENTS_KEY);
+  patients = ps ? JSON.parse(ps) : SAMPLE_PATIENTS_FALLBACK;
+
+  const pay = localStorage.getItem(PAYMENTS_KEY);
+  payments = pay ? JSON.parse(pay) : genSamplePayments();
+  if(!pay) savePayments();
+
+  render();
+}
+function savePayments(){ localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments)); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function fmtMoney(n){ return '$' + Math.round(n).toLocaleString('es-AR'); }
+function fmtDate(d){ if(!d) return '—'; return new Date(d+'T12:00').toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function setTab(t){
+  currentTab = t;
+  ['pagos','saldos','packs'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===t));
+  render();
+}
+
+function pendingBalance(p){
+  if(p.forma !== 'financiado' || !p.cuotasDetalle) return 0;
+  return p.cuotasDetalle.filter(c=>!c.pagada).reduce((s,c)=>s+c.monto,0);
+}
+
+function render(){
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const filtered = payments.filter(p => !q || p.paciente.toLowerCase().includes(q));
+
+  // STATS
+  const now = new Date();
+  const thisMonth = payments.filter(p=>{ const d=new Date(p.fecha); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); });
+  const monthTotal = thisMonth.reduce((s,p)=>s+p.monto,0);
+  document.getElementById('stat-month').textContent = fmtMoney(monthTotal);
+  document.getElementById('stat-month-sub').textContent = thisMonth.length + ' pago' + (thisMonth.length!==1?'s':'') + ' registrados';
+
+  const totalPending = payments.reduce((s,p)=>s+pendingBalance(p),0);
+  document.getElementById('stat-pending').textContent = fmtMoney(totalPending);
+
+  const activePacks = payments.filter(p=>p.sesionesTotal && (p.sesionesTotal - p.sesionesUsadas) > 0);
+  document.getElementById('stat-packs').textContent = activePacks.length;
+
+  let cuotasProximas = 0;
+  const sevenDays = new Date(Date.now()+7*86400000);
+  payments.forEach(p=>{
+    if(p.cuotasDetalle){
+      p.cuotasDetalle.forEach(c=>{
+        if(!c.pagada && new Date(c.fecha) <= sevenDays) cuotasProximas++;
+      });
+    }
+  });
+  document.getElementById('stat-cuotas').textContent = cuotasProximas;
+
+  document.getElementById('pagos-sub').textContent = filtered.length + ' registro' + (filtered.length!==1?'s':'');
+
+  if(currentTab === 'pagos') renderPagosTab(filtered);
+  else if(currentTab === 'saldos') renderSaldosTab(filtered);
+  else renderPacksTab(filtered);
+}
+
+function formaBadge(p){
+  if(p.forma==='completo') return '<span class="badge badge-green">Pago completo</span>';
+  if(p.forma==='tarjeta') return `<span class="badge badge-blue">Tarjeta ${p.cuotasTarjeta?p.cuotasTarjeta+' cuotas':''}</span>`;
+  if(p.forma==='financiado') return '<span class="badge badge-gold">Financiado</span>';
+  return '<span class="badge badge-gray">—</span>';
+}
+
+function renderPagosTab(filtered){
+  const sorted = [...filtered].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  let html = `<div class="table-wrap"><table><thead><tr>
+    <th>Paciente</th><th>Concepto</th><th>Monto</th><th>Fecha</th><th>Forma de pago</th><th></th>
+  </tr></thead><tbody>`;
+  if(!sorted.length){
+    html += '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">Sin pagos registrados</td></tr>';
+  } else {
+    sorted.forEach(p=>{
+      html += `<tr onclick="openDetail(${p.id})">
+        <td><div class="pat-name">${p.paciente}</div></td>
+        <td>${p.concepto||'—'}</td>
+        <td class="amount">${fmtMoney(p.monto)}</td>
+        <td>${fmtDate(p.fecha)}</td>
+        <td>${formaBadge(p)}</td>
+        <td onclick="event.stopPropagation()"><button class="action-btn" onclick="openDetail(${p.id})">Ver</button></td>
+      </tr>`;
+    });
+  }
+  html += '</tbody></table></div>';
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+function renderSaldosTab(filtered){
+  const withBalance = filtered.filter(p=>pendingBalance(p) > 0);
+  let html = `<div class="table-wrap"><table><thead><tr>
+    <th>Paciente</th><th>Concepto</th><th>Saldo pendiente</th><th>Próxima cuota</th><th>Estado</th><th></th>
+  </tr></thead><tbody>`;
+  if(!withBalance.length){
+    html += '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">No hay saldos pendientes 🎉</td></tr>';
+  } else {
+    withBalance.forEach(p=>{
+      const next = p.cuotasDetalle.find(c=>!c.pagada);
+      const isOverdue = next && new Date(next.fecha) < new Date();
+      html += `<tr onclick="openDetail(${p.id})">
+        <td><div class="pat-name">${p.paciente}</div></td>
+        <td>${p.concepto}</td>
+        <td class="amount danger">${fmtMoney(pendingBalance(p))}</td>
+        <td>${next ? fmtMoney(next.monto)+' · '+fmtDate(next.fecha) : '—'}</td>
+        <td>${isOverdue ? '<span class="badge badge-red">Vencida</span>' : '<span class="badge badge-warn">Pendiente</span>'}</td>
+        <td onclick="event.stopPropagation()"><button class="action-btn" onclick="openDetail(${p.id})">Ver</button></td>
+      </tr>`;
+    });
+  }
+  html += '</tbody></table></div>';
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+function renderPacksTab(filtered){
+  const withPack = filtered.filter(p=>p.sesionesTotal);
+  let html = `<div class="table-wrap"><table><thead><tr>
+    <th>Paciente</th><th>Pack</th><th>Sesiones</th><th>Progreso</th><th>Estado</th><th></th>
+  </tr></thead><tbody>`;
+  if(!withPack.length){
+    html += '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">No hay packs registrados</td></tr>';
+  } else {
+    withPack.forEach(p=>{
+      const restantes = p.sesionesTotal - p.sesionesUsadas;
+      const pct = Math.round((p.sesionesUsadas/p.sesionesTotal)*100);
+      let estado = '<span class="badge badge-green">Activo</span>';
+      if(restantes===0) estado = '<span class="badge badge-red">Finalizado</span>';
+      else if(restantes<=1) estado = '<span class="badge badge-warn">Por vencer</span>';
+      html += `<tr onclick="openDetail(${p.id})">
+        <td><div class="pat-name">${p.paciente}</div></td>
+        <td>${p.concepto}</td>
+        <td>${p.sesionesUsadas} / ${p.sesionesTotal}</td>
+        <td><div style="width:100px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;background:var(--accent-mid);width:${pct}%"></div></div></td>
+        <td>${estado}</td>
+        <td onclick="event.stopPropagation()"><button class="action-btn" onclick="openDetail(${p.id})">Ver</button></td>
+      </tr>`;
+    });
+  }
+  html += '</tbody></table></div>';
+  document.getElementById('tab-content').innerHTML = html;
+}
+
+// DETAIL MODAL
+function openDetail(id){
+  const p = payments.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('detail-title').textContent = p.paciente + ' — ' + p.concepto;
+  let html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div><label style="font-size:11px;color:var(--text3)">Monto total</label><div style="font-size:16px;font-weight:600">${fmtMoney(p.monto)}</div></div>
+      <div><label style="font-size:11px;color:var(--text3)">Fecha</label><div style="font-size:14px">${fmtDate(p.fecha)}</div></div>
+      <div><label style="font-size:11px;color:var(--text3)">Forma de pago</label><div style="margin-top:3px">${formaBadge(p)}</div></div>
+      ${p.sesionesTotal ? `<div><label style="font-size:11px;color:var(--text3)">Sesiones</label><div style="font-size:14px">${p.sesionesUsadas} / ${p.sesionesTotal} usadas</div></div>` : ''}
+    </div>`;
+  if(p.forma === 'financiado' && p.cuotasDetalle){
+    html += `<label style="font-size:11px;color:var(--text3);display:block;margin-bottom:8px">Plan de cuotas</label>`;
+    p.cuotasDetalle.forEach(c=>{
+      html += `<div class="payment-row">
+        <div class="payment-date">${fmtDate(c.fecha)}</div>
+        <div class="payment-info">Cuota ${c.nro} — ${fmtMoney(c.monto)}</div>
+        ${c.pagada ? '<span class="badge badge-green">Pagada</span>' : `<button class="action-btn" onclick="markPaid(${p.id},${c.nro})">Marcar pagada</button>`}
+      </div>`;
+    });
+  }
+  document.getElementById('detail-body').innerHTML = html;
+  document.getElementById('modal-detail').classList.remove('hidden');
+}
+function closeDetailModal(){ document.getElementById('modal-detail').classList.add('hidden'); }
+function markPaid(paymentId, cuotaNro){
+  const p = payments.find(x=>x.id===paymentId);
+  if(!p) return;
+  const c = p.cuotasDetalle.find(x=>x.nro===cuotaNro);
+  if(c) c.pagada = true;
+  savePayments();
+  openDetail(paymentId);
+  render();
+  toast('Cuota marcada como pagada');
+}
+
+// NEW PAYMENT MODAL
+function openNewPayment(){
+  document.getElementById('pay-paciente').value = '';
+  document.getElementById('pay-paciente-id').value = '';
+  document.getElementById('pay-concepto').value = '';
+  document.getElementById('pay-monto').value = '';
+  document.getElementById('pay-fecha').value = todayISO();
+  document.getElementById('pay-forma').value = 'completo';
+  document.getElementById('pay-cuotas-tarjeta').value = '';
+  document.getElementById('pay-adelanto').value = '';
+  document.getElementById('pay-cuotas-financ').value = '';
+  toggleFinancingDetail();
+  document.getElementById('modal-payment').classList.remove('hidden');
+}
+function closePaymentModal(){ document.getElementById('modal-payment').classList.add('hidden'); document.getElementById('ac-list').classList.remove('show'); }
+function toggleFinancingDetail(){
+  const forma = document.getElementById('pay-forma').value;
+  document.getElementById('card-detail').classList.toggle('show', forma==='tarjeta');
+  document.getElementById('financ-detail').classList.toggle('show', forma==='financiado');
+}
+
+function searchPatientAC(){
+  const q = document.getElementById('pay-paciente').value.toLowerCase().trim();
+  const list = document.getElementById('ac-list');
+  document.getElementById('pay-paciente-id').value = '';
+  if(!q){ list.classList.remove('show'); return; }
+  const matches = patients.filter(p => (p.nombre+' '+p.apellido).toLowerCase().includes(q)).slice(0,6);
+  if(!matches.length){ list.classList.remove('show'); return; }
+  list.innerHTML = matches.map(p=>`<div class="autocomplete-item" onclick="selectPatientAC(${p.id},'${(p.nombre+' '+p.apellido).replace(/'/g,"\\\\'")}')"><div>${p.nombre} ${p.apellido}</div></div>`).join('');
+  list.classList.add('show');
+}
+function selectPatientAC(id, name){
+  document.getElementById('pay-paciente').value = name;
+  document.getElementById('pay-paciente-id').value = id;
+  document.getElementById('ac-list').classList.remove('show');
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.autocomplete-wrap')) document.getElementById('ac-list')?.classList.remove('show');
+});
+
+function savePayment(){
+  const paciente = document.getElementById('pay-paciente').value.trim();
+  const monto = parseFloat(document.getElementById('pay-monto').value);
+  if(!paciente || !monto){ alert('Completá paciente y monto.'); return; }
+
+  const forma = document.getElementById('pay-forma').value;
+  const data = {
+    id: Date.now(),
+    pacienteId: document.getElementById('pay-paciente-id').value ? parseInt(document.getElementById('pay-paciente-id').value) : null,
+    paciente,
+    concepto: document.getElementById('pay-concepto').value,
+    monto,
+    fecha: document.getElementById('pay-fecha').value,
+    forma,
+    cuotasTarjeta: forma==='tarjeta' ? parseInt(document.getElementById('pay-cuotas-tarjeta').value)||null : null,
+    sesionesTotal: null, sesionesUsadas: 0
+  };
+
+  // Try to infer session count from concepto (e.g. "x5", "x7")
+  const match = (data.concepto||'').match(/x(\\d+)/i);
+  if(match) data.sesionesTotal = parseInt(match[1]);
+
+  if(forma === 'financiado'){
+    const adelanto = parseFloat(document.getElementById('pay-adelanto').value)||0;
+    const cuotasFinanc = parseInt(document.getElementById('pay-cuotas-financ').value)||1;
+    const resto = monto - adelanto;
+    const cuotaMonto = Math.round(resto / cuotasFinanc);
+    const cuotasDetalle = [];
+    if(adelanto > 0) cuotasDetalle.push({nro:1, monto:adelanto, fecha: data.fecha, pagada:true});
+    for(let i=0;i<cuotasFinanc;i++){
+      cuotasDetalle.push({nro: cuotasDetalle.length+1, monto: i===cuotasFinanc-1 ? resto-(cuotaMonto*(cuotasFinanc-1)) : cuotaMonto, fecha: addDaysISO(30*(i+1)), pagada:false});
+    }
+    data.adelanto = adelanto;
+    data.cuotasFinanc = cuotasFinanc;
+    data.cuotasDetalle = cuotasDetalle;
+  }
+
+  payments.unshift(data);
+  savePayments();
+  closePaymentModal();
+  render();
+  toast('Pago registrado correctamente');
+}
+
+function exportCSV(){
+  const headers=['Paciente','Concepto','Monto','Fecha','Forma de pago','Saldo pendiente'];
+  const rows = payments.map(p=>[p.paciente,p.concepto||'',p.monto,p.fecha,p.forma,pendingBalance(p)]);
+  const csv=[headers,...rows].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(',')).join('\\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\\uFEFF'+encodeURIComponent(csv);
+  a.download='pagos_ferrazzano_'+todayISO()+'.csv';
+  a.click();
+  toast('CSV exportado');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.add('hidden');}}));
+checkSession();
+</script>
+</body>
+</html>

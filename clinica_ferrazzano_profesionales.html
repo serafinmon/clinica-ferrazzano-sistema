@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Profesionales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --blue:#3b6ea5;--blue-light:#e8f0f9;
+  --gold:#b8924a;--gold-light:#f7f1e3;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010;--blue-light:#1a2530;--gold-light:#2a2418}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+a.nav-item{text-decoration:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#235c43}
+.btn i{font-size:15px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:18px;width:fit-content}
+.tabs button{padding:7px 16px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-weight:500}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-sub.warn{color:var(--warning)}
+.stat-sub.up{color:var(--accent)}
+
+/* PROFESSIONAL CARDS */
+.prof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.prof-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:border .15s}
+.prof-card:hover{border-color:var(--accent-mid)}
+.prof-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.prof-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.prof-name{font-size:14px;font-weight:600}
+.prof-spec{font-size:11.5px;color:var(--text3)}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.prof-stat{background:var(--surface2);border-radius:var(--radius-sm);padding:8px 10px}
+.prof-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase}
+.prof-stat-value{font-size:15px;font-weight:600;margin-top:2px}
+.prof-card-foot{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.amount-due{font-size:16px;font-weight:700;color:var(--accent)}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-warn{background:var(--warning-light);color:var(--warning)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.action-btn{padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.action-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+.amount{font-weight:600}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.close-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-mid);background:var(--surface)}
+.calendar-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal-day-label{font-size:10px;color:var(--text3);text-align:center;font-weight:500}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);transition:all .15s}
+.cal-day:hover{border-color:var(--accent-mid)}
+.cal-day.worked{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cal-day.empty{visibility:hidden}
+.payment-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.payment-row:last-child{border-bottom:none}
+.empty-state{padding:36px 20px;text-align:center;color:var(--text3)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .clinic{font-size:17px}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+        <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item "><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item "><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item "><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item "><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item "><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item active"><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <div class="nav-item"><i class="ti ti-settings"></i> Configuración</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Profesionales</div>
+        <div class="topbar-sub" id="prof-sub">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <select id="month-select" onchange="render()" style="width:auto;padding:7px 10px"></select>
+        <button class="btn" onclick="exportCSV()"><i class="ti ti-download"></i></button>
+        <button class="btn btn-primary" onclick="openNewProf()"><i class="ti ti-plus"></i> Nuevo profesional</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Profesionales activos</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">en el equipo</div></div>
+        <div class="stat-card"><div class="stat-label">Días trabajados</div><div class="stat-value" id="stat-days">—</div><div class="stat-sub">este mes</div></div>
+        <div class="stat-card"><div class="stat-label">Domicilios realizados</div><div class="stat-value" id="stat-homes">—</div><div class="stat-sub">este mes</div></div>
+        <div class="stat-card"><div class="stat-label">Total a pagar</div><div class="stat-value" id="stat-total-pay">—</div><div class="stat-sub warn">honorarios del mes</div></div>
+      </div>
+
+      <div class="prof-grid" id="prof-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO/EDITAR PROFESIONAL -->
+<div class="modal-overlay hidden" id="modal-prof">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="prof-modal-title">Nuevo profesional</span>
+      <button class="close-btn" onclick="closeProfModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <input type="hidden" id="pr-id">
+        <div class="form-group full"><label>Nombre completo *</label><input id="pr-nombre" placeholder="Ej: Dra. Ferrazzano"></div>
+        <div class="form-group"><label>Especialidad</label>
+          <select id="pr-especialidad"><option>Medicina general</option><option>Cosmiatría</option><option>Nutrición</option><option>Psicología</option><option>Enfermería</option><option>Administración</option></select>
+        </div>
+        <div class="form-group"><label>Teléfono</label><input id="pr-tel" placeholder="+54 9 11..."></div>
+        <div class="form-group"><label>Valor por jornada ($) *</label><input id="pr-jornada" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Valor por domicilio ($) *</label><input id="pr-domicilio" type="number" min="0" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--danger-light);color:var(--danger);border-color:var(--danger);margin-right:auto;display:none" id="pr-delete-btn" onclick="deleteProf()"><i class="ti ti-trash"></i> Eliminar</button>
+      <button class="btn" onclick="closeProfModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProf()"><i class="ti ti-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE / REGISTRAR DÍAS -->
+<div class="modal-overlay hidden" id="modal-detail">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="modal-title" id="detail-title">Detalle</span>
+      <div style="display:flex;gap:6px">
+        <button class="action-btn" onclick="editFromDetail()"><i class="ti ti-edit"></i> Editar datos</button>
+        <button class="close-btn" onclick="closeDetailModal()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeDetailModal()">Cerrar</button>
+      <button class="btn btn-primary" onclick="markAllPaid()"><i class="ti ti-check"></i> Marcar mes como pagado</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /#app-root -->
+
+<script>
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026';
+function checkSession(){ if(sessionStorage.getItem(LOGIN_SESSION_KEY)==='ok'){ showApp(); } else { document.getElementById('login-pass').focus(); } }
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){ sessionStorage.setItem(LOGIN_SESSION_KEY,'ok'); showApp(); }
+  else { document.getElementById('login-error').textContent='Contraseña incorrecta. Intentá de nuevo.'; document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); }
+}
+function showApp(){ document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-root').classList.remove('hidden'); load(); }
+function logout(){ sessionStorage.removeItem(LOGIN_SESSION_KEY); location.reload(); }
+
+const PROFS_KEY = 'cf_profs_v1';
+const WORKDAYS_KEY = 'cf_workdays_v1';
+let profs = [];
+let workdays = {}; // { profId: { 'YYYY-MM-DD': {worked:true, domicilios:N} } }
+let currentMonth = new Date().toISOString().slice(0,7); // YYYY-MM
+let currentDetailProfId = null;
+
+const SAMPLE_PROFS = [
+  {id:1,nombre:'Dra. Ferrazzano',especialidad:'Medicina general',tel:'+54 9 11 4000-1000',jornada:45000,domicilio:18000},
+  {id:2,nombre:'Lic. Romina Páez',especialidad:'Cosmiatría',tel:'+54 9 11 4000-2000',jornada:28000,domicilio:12000},
+  {id:3,nombre:'Lic. Tomás Ibarra',especialidad:'Nutrición',tel:'+54 9 11 4000-3000',jornada:22000,domicilio:0},
+  {id:4,nombre:'Lic. Carla Domínguez',especialidad:'Psicología',tel:'+54 9 11 4000-4000',jornada:20000,domicilio:0},
+];
+
+function todayISO(){ return new Date().toISOString().split('T')[0]; }
+function monthLabel(ym){
+  const [y,m] = ym.split('-');
+  const d = new Date(parseInt(y), parseInt(m)-1, 1);
+  return d.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+}
+
+function genSampleWorkdays(){
+  const wd = {};
+  const now = new Date();
+  const ym = now.toISOString().slice(0,7);
+  profs.forEach(p=>{
+    wd[p.id] = {};
+  });
+  // Dra Ferrazzano: works Mon-Fri-ish, some home visits
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  for(let d=1; d<=Math.min(now.getDate(), daysInMonth); d++){
+    const date = new Date(now.getFullYear(), now.getMonth(), d);
+    const dow = date.getDay();
+    const iso = date.toISOString().split('T')[0];
+    if(dow!==0 && dow!==6){ // weekday
+      wd[1][iso] = {worked:true, domicilios: d%5===0?1:0};
+      if(d%2===0) wd[2][iso] = {worked:true, domicilios: d%6===0?1:0};
+      if(d%3===0) wd[3][iso] = {worked:true, domicilios:0};
+      if(d%4===0) wd[4][iso] = {worked:true, domicilios:0};
+    }
+  }
+  return wd;
+}
+
+function buildMonthOptions(){
+  const sel = document.getElementById('month-select');
+  const now = new Date();
+  let html = '';
+  for(let i=0;i<6;i++){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const ym = d.toISOString().slice(0,7);
+    html += `<option value="${ym}" ${ym===currentMonth?'selected':''}>${monthLabel(ym)}</option>`;
+  }
+  sel.innerHTML = html;
+}
+
+function load(){
+  const p = localStorage.getItem(PROFS_KEY);
+  profs = p ? JSON.parse(p) : JSON.parse(JSON.stringify(SAMPLE_PROFS));
+  if(!p) saveProfs();
+
+  const w = localStorage.getItem(WORKDAYS_KEY);
+  workdays = w ? JSON.parse(w) : genSampleWorkdays();
+  if(!w) saveWorkdays();
+
+  buildMonthOptions();
+  currentMonth = document.getElementById('month-select').value;
+  render();
+}
+function saveProfs(){ localStorage.setItem(PROFS_KEY, JSON.stringify(profs)); }
+function saveWorkdays(){ localStorage.setItem(WORKDAYS_KEY, JSON.stringify(workdays)); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function fmtMoney(n){ return '$' + Math.round(n).toLocaleString('es-AR'); }
+
+function getMonthDays(profId, ym){
+  if(!workdays[profId]) return {};
+  const result = {};
+  Object.keys(workdays[profId]).forEach(iso=>{
+    if(iso.startsWith(ym)) result[iso] = workdays[profId][iso];
+  });
+  return result;
+}
+
+function calcEarnings(profId, ym){
+  const prof = profs.find(p=>p.id===profId);
+  if(!prof) return {days:0, homes:0, total:0, paid:false};
+  const days = getMonthDays(profId, ym);
+  let workedDays = 0, homes = 0;
+  Object.values(days).forEach(d=>{
+    if(d.worked) workedDays++;
+    homes += d.domicilios||0;
+  });
+  const total = (workedDays * prof.jornada) + (homes * prof.domicilio);
+  const paid = days && Object.keys(days).length>0 ? Object.values(days).every(d=>!d.worked || d.paid) : false;
+  return {days: workedDays, homes, total, paid: workedDays>0 && Object.values(days).filter(d=>d.worked).every(d=>d.paid)};
+}
+
+function render(){
+  currentMonth = document.getElementById('month-select').value || currentMonth;
+  document.getElementById('prof-sub').textContent = profs.length + ' profesional' + (profs.length!==1?'es':'') + ' · ' + monthLabel(currentMonth);
+
+  document.getElementById('stat-total').textContent = profs.length;
+  let totalDays=0, totalHomes=0, totalPay=0;
+  profs.forEach(p=>{
+    const e = calcEarnings(p.id, currentMonth);
+    totalDays += e.days; totalHomes += e.homes; totalPay += e.total;
+  });
+  document.getElementById('stat-days').textContent = totalDays;
+  document.getElementById('stat-homes').textContent = totalHomes;
+  document.getElementById('stat-total-pay').textContent = fmtMoney(totalPay);
+
+  const grid = document.getElementById('prof-grid');
+  if(!profs.length){
+    grid.innerHTML = '<div class="empty-state">No hay profesionales registrados</div>';
+    return;
+  }
+  grid.innerHTML = profs.map(p=>{
+    const e = calcEarnings(p.id, currentMonth);
+    const initials = p.nombre.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    return `<div class="prof-card" onclick="openDetail(${p.id})">
+      <div class="prof-card-head">
+        <div class="prof-avatar">${initials}</div>
+        <div><div class="prof-name">${p.nombre}</div><div class="prof-spec">${p.especialidad}</div></div>
+      </div>
+      <div class="prof-stats">
+        <div class="prof-stat"><div class="prof-stat-label">Días</div><div class="prof-stat-value">${e.days}</div></div>
+        <div class="prof-stat"><div class="prof-stat-label">Domicilios</div><div class="prof-stat-value">${e.homes}</div></div>
+      </div>
+      <div class="prof-card-foot">
+        <span class="badge ${e.paid?'badge-green':'badge-warn'}">${e.paid?'Pagado':'Pendiente'}</span>
+        <span class="amount-due">${fmtMoney(e.total)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// PROF MODAL (create/edit)
+function openNewProf(){
+  document.getElementById('prof-modal-title').textContent = 'Nuevo profesional';
+  document.getElementById('pr-id').value = '';
+  document.getElementById('pr-nombre').value = '';
+  document.getElementById('pr-especialidad').value = 'Medicina general';
+  document.getElementById('pr-tel').value = '';
+  document.getElementById('pr-jornada').value = '';
+  document.getElementById('pr-domicilio').value = '';
+  document.getElementById('pr-delete-btn').style.display = 'none';
+  document.getElementById('modal-prof').classList.remove('hidden');
+}
+function openEditProf(id){
+  const p = profs.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('prof-modal-title').textContent = 'Editar profesional';
+  document.getElementById('pr-id').value = p.id;
+  document.getElementById('pr-nombre').value = p.nombre;
+  document.getElementById('pr-especialidad').value = p.especialidad;
+  document.getElementById('pr-tel').value = p.tel||'';
+  document.getElementById('pr-jornada').value = p.jornada;
+  document.getElementById('pr-domicilio').value = p.domicilio;
+  document.getElementById('pr-delete-btn').style.display = 'inline-flex';
+  document.getElementById('modal-prof').classList.remove('hidden');
+}
+function closeProfModal(){ document.getElementById('modal-prof').classList.add('hidden'); }
+function saveProf(){
+  const nombre = document.getElementById('pr-nombre').value.trim();
+  if(!nombre){ alert('El nombre es obligatorio.'); return; }
+  const id = document.getElementById('pr-id').value;
+  const data = {
+    nombre, especialidad: document.getElementById('pr-especialidad').value,
+    tel: document.getElementById('pr-tel').value.trim(),
+    jornada: parseFloat(document.getElementById('pr-jornada').value)||0,
+    domicilio: parseFloat(document.getElementById('pr-domicilio').value)||0
+  };
+  if(id){
+    const idx = profs.findIndex(x=>x.id===parseInt(id));
+    if(idx>=0) Object.assign(profs[idx], data);
+    toast('Profesional actualizado');
+  } else {
+    data.id = Date.now();
+    profs.push(data);
+    workdays[data.id] = {};
+    saveWorkdays();
+    toast('Profesional agregado');
+  }
+  saveProfs(); closeProfModal(); render();
+}
+function deleteProf(){
+  const id = parseInt(document.getElementById('pr-id').value);
+  if(!confirm('¿Eliminar este profesional?')) return;
+  profs = profs.filter(x=>x.id!==id);
+  delete workdays[id];
+  saveProfs(); saveWorkdays(); closeProfModal(); render();
+  toast('Profesional eliminado');
+}
+
+// DETAIL MODAL with mini calendar
+function openDetail(id){
+  currentDetailProfId = id;
+  const p = profs.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('detail-title').textContent = p.nombre + ' — ' + monthLabel(currentMonth);
+  renderDetailBody();
+  document.getElementById('modal-detail').classList.remove('hidden');
+}
+function closeDetailModal(){ document.getElementById('modal-detail').classList.add('hidden'); currentDetailProfId=null; }
+function editFromDetail(){ if(currentDetailProfId) openEditProf(currentDetailProfId); }
+
+function renderDetailBody(){
+  const p = profs.find(x=>x.id===currentDetailProfId);
+  if(!p) return;
+  const e = calcEarnings(p.id, currentMonth);
+  const [y,m] = currentMonth.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const firstDow = new Date(y, m-1, 1).getDay();
+  const days = getMonthDays(p.id, currentMonth);
+
+  let html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+      <div><label style="font-size:11px;color:var(--text3)">Días trabajados</label><div style="font-size:18px;font-weight:600">${e.days}</div></div>
+      <div><label style="font-size:11px;color:var(--text3)">Domicilios</label><div style="font-size:18px;font-weight:600">${e.homes}</div></div>
+      <div><label style="font-size:11px;color:var(--text3)">Total a pagar</label><div style="font-size:18px;font-weight:700;color:var(--accent)">${fmtMoney(e.total)}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Jornada: ${fmtMoney(p.jornada)} · Domicilio: ${fmtMoney(p.domicilio)}</div>
+    <label style="font-size:12px;font-weight:500;display:block;margin:14px 0 4px">Marcar días trabajados (click para alternar)</label>
+    <div class="calendar-mini">
+      <div class="cal-day-label">D</div><div class="cal-day-label">L</div><div class="cal-day-label">M</div><div class="cal-day-label">M</div><div class="cal-day-label">J</div><div class="cal-day-label">V</div><div class="cal-day-label">S</div>`;
+
+  for(let i=0;i<firstDow;i++) html += '<div class="cal-day empty"></div>';
+  for(let d=1; d<=daysInMonth; d++){
+    const iso = `${currentMonth}-${String(d).padStart(2,'0')}`;
+    const worked = days[iso] && days[iso].worked;
+    html += `<div class="cal-day ${worked?'worked':''}" onclick="toggleWorkday('${iso}')">${d}</div>`;
+  }
+  html += `</div>`;
+
+  // Home visits input for worked days
+  const workedDates = Object.keys(days).filter(iso=>days[iso].worked).sort();
+  if(workedDates.length){
+    html += `<label style="font-size:12px;font-weight:500;display:block;margin:16px 0 8px">Domicilios por día</label>`;
+    workedDates.forEach(iso=>{
+      const d = new Date(iso+'T12:00');
+      html += `<div class="payment-row">
+        <span style="font-size:12.5px">${d.toLocaleDateString('es-AR',{day:'2-digit',month:'short'})}</span>
+        <input type="number" min="0" value="${days[iso].domicilios||0}" style="width:70px;padding:5px 8px" onchange="setDomicilios('${iso}', this.value)">
+      </div>`;
+    });
+  }
+
+  document.getElementById('detail-body').innerHTML = html;
+}
+
+function toggleWorkday(iso){
+  const pid = currentDetailProfId;
+  if(!workdays[pid]) workdays[pid] = {};
+  if(workdays[pid][iso] && workdays[pid][iso].worked){
+    delete workdays[pid][iso];
+  } else {
+    workdays[pid][iso] = {worked:true, domicilios:0, paid:false};
+  }
+  saveWorkdays();
+  renderDetailBody();
+  render();
+}
+function setDomicilios(iso, value){
+  const pid = currentDetailProfId;
+  if(workdays[pid] && workdays[pid][iso]){
+    workdays[pid][iso].domicilios = parseInt(value)||0;
+    saveWorkdays();
+    render();
+  }
+}
+function markAllPaid(){
+  const pid = currentDetailProfId;
+  if(!workdays[pid]) return;
+  Object.keys(workdays[pid]).forEach(iso=>{
+    if(iso.startsWith(currentMonth) && workdays[pid][iso].worked){
+      workdays[pid][iso].paid = true;
+    }
+  });
+  saveWorkdays();
+  closeDetailModal();
+  render();
+  toast('Mes marcado como pagado');
+}
+
+function exportCSV(){
+  const headers=['Profesional','Especialidad','Mes','Días trabajados','Domicilios','Total a pagar','Estado'];
+  const rows = profs.map(p=>{
+    const e = calcEarnings(p.id, currentMonth);
+    return [p.nombre, p.especialidad, monthLabel(currentMonth), e.days, e.homes, e.total, e.paid?'Pagado':'Pendiente'];
+  });
+  const csv=[headers,...rows].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(',')).join('\\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\\uFEFF'+encodeURIComponent(csv);
+  a.download='profesionales_ferrazzano_'+currentMonth+'.csv';
+  a.click();
+  toast('CSV exportado');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.add('hidden');}}));
+checkSession();
+</script>
+</body>
+</html>

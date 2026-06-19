@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Stock</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --blue:#3b6ea5;--blue-light:#e8f0f9;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010;--blue-light:#1a2530}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+a.nav-item{text-decoration:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative;width:240px}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;color:var(--text);outline:none}
+.search-wrap input:focus{border-color:var(--accent-mid);background:var(--surface)}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#235c43}
+.btn i{font-size:15px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+.alert-banner{background:var(--danger-light);border:1px solid var(--danger);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--danger);font-size:13px;font-weight:500}
+.alert-banner.hidden{display:none}
+.alert-banner i{font-size:18px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-sub.warn{color:var(--warning)}
+.stat-sub.danger{color:var(--danger)}
+.stat-sub.up{color:var(--accent)}
+
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-warn{background:var(--warning-light);color:var(--warning)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.stock-bar{width:90px;height:6px;background:var(--surface2);border-radius:3px;margin-top:4px;overflow:hidden}
+.stock-fill{height:100%;border-radius:3px;background:var(--accent-mid)}
+.stock-fill.warn{background:#e9c46a}
+.stock-fill.empty{background:var(--danger)}
+.prod-name{font-weight:500}
+.prod-cat{font-size:11px;color:var(--text3)}
+.action-btn{padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.action-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+.trend-up{color:var(--accent)}
+.trend-down{color:var(--text3)}
+
+/* PREDICTION CARD */
+.predict-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px}
+.predict-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.predict-title{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.predict-title i{color:var(--accent);font-size:18px}
+.predict-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.predict-card{background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px}
+.predict-prod{font-size:13px;font-weight:500;margin-bottom:4px}
+.predict-detail{font-size:11.5px;color:var(--text3);line-height:1.5}
+.predict-detail b{color:var(--text)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.close-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-mid);background:var(--surface)}
+.usage-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.usage-row select{flex:2}
+.usage-row input{flex:1}
+.usage-row button{flex-shrink:0;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--danger-light);color:var(--danger);cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .clinic{font-size:17px}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+        <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item "><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item "><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item "><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item active"><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item "><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item "><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <div class="nav-item"><i class="ti ti-settings"></i> Configuración</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Stock e inventario</div>
+        <div class="topbar-sub" id="stock-sub">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" id="search-input" placeholder="Buscar insumo..." oninput="render()">
+        </div>
+        <button class="btn" onclick="openUsageModal()"><i class="ti ti-syringe"></i> Registrar uso</button>
+        <button class="btn btn-primary" onclick="openNewProduct()"><i class="ti ti-plus"></i> Nuevo insumo</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="alert-banner" id="alert-banner">
+        <i class="ti ti-alert-triangle"></i>
+        <span id="alert-text">—</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Total insumos</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">productos en inventario</div></div>
+        <div class="stat-card"><div class="stat-label">Stock bajo</div><div class="stat-value" id="stat-low">—</div><div class="stat-sub warn">por debajo del mínimo</div></div>
+        <div class="stat-card"><div class="stat-label">Sin stock</div><div class="stat-value" id="stat-empty">—</div><div class="stat-sub danger">agotados</div></div>
+        <div class="stat-card"><div class="stat-label">Valor inventario</div><div class="stat-value" id="stat-value">—</div><div class="stat-sub">costo estimado</div></div>
+      </div>
+
+      <div class="predict-section">
+        <div class="predict-header">
+          <div class="predict-title"><i class="ti ti-bulb"></i> Predicción de pedidos</div>
+          <span style="font-size:11px;color:var(--text3)">Basado en consumo de los últimos 30 días</span>
+        </div>
+        <div class="predict-grid" id="predict-grid"></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+        <button class="filter-btn" onclick="setFilter('bajo',this)">Stock bajo</button>
+        <button class="filter-btn" onclick="setFilter('agotado',this)">Agotados</button>
+        <button class="filter-btn" onclick="setFilter('Vitaminas',this)">Vitaminas</button>
+        <button class="filter-btn" onclick="setFilter('Hormonal',this)">Hormonal</button>
+        <button class="filter-btn" onclick="setFilter('PRP',this)">PRP</button>
+        <button class="filter-btn" onclick="setFilter('Estética',this)">Estética</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Insumo</th>
+              <th>Stock actual</th>
+              <th>Mínimo</th>
+              <th>Consumo/mes</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO INSUMO -->
+<div class="modal-overlay hidden" id="modal-product">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="product-modal-title">Nuevo insumo</span>
+      <button class="close-btn" onclick="closeProductModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <input type="hidden" id="p-id">
+        <div class="form-group full"><label>Nombre del insumo *</label><input id="p-nombre" placeholder="Ej: Vitamina C inyectable"></div>
+        <div class="form-group"><label>Categoría</label>
+          <select id="p-categoria"><option>Vitaminas</option><option>Hormonal</option><option>PRP</option><option>Estética</option><option>Otros</option></select>
+        </div>
+        <div class="form-group"><label>Unidad de medida</label>
+          <select id="p-unidad"><option>ml</option><option>mg</option><option>unidades</option><option>ampollas</option><option>frascos</option><option>jeringas</option></select>
+        </div>
+        <div class="form-group"><label>Stock actual *</label><input id="p-stock" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Stock mínimo (alerta) *</label><input id="p-minimo" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Costo por unidad ($)</label><input id="p-costo" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Proveedor</label><input id="p-proveedor" placeholder="Nombre del proveedor"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--danger-light);color:var(--danger);border-color:var(--danger);margin-right:auto;display:none" id="p-delete-btn" onclick="deleteProduct()"><i class="ti ti-trash"></i> Eliminar</button>
+      <button class="btn" onclick="closeProductModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduct()"><i class="ti ti-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRAR USO -->
+<div class="modal-overlay hidden" id="modal-usage">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar uso de insumos</span>
+      <button class="close-btn" onclick="closeUsageModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group full" style="margin-bottom:12px"><label>Tratamiento</label>
+        <select id="u-tratamiento"><option value="">—</option><option>Sueroterapia</option><option>Pellet Hormonal</option><option>PRP Facial</option><option>PRP Capilar</option><option>Estética médica</option><option>Otro</option></select>
+      </div>
+      <label style="margin-bottom:8px;display:block">Insumos utilizados</label>
+      <div id="usage-rows"></div>
+      <button class="btn" style="margin-top:6px" onclick="addUsageRow()"><i class="ti ti-plus"></i> Agregar insumo</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeUsageModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveUsage()"><i class="ti ti-check"></i> Descontar del stock</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /#app-root -->
+
+<script>
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026';
+function checkSession(){ if(sessionStorage.getItem(LOGIN_SESSION_KEY)==='ok'){ showApp(); } else { document.getElementById('login-pass').focus(); } }
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){ sessionStorage.setItem(LOGIN_SESSION_KEY,'ok'); showApp(); }
+  else { document.getElementById('login-error').textContent='Contraseña incorrecta. Intentá de nuevo.'; document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); }
+}
+function showApp(){ document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-root').classList.remove('hidden'); load(); }
+function logout(){ sessionStorage.removeItem(LOGIN_SESSION_KEY); location.reload(); }
+
+const STOCK_KEY = 'cf_stock_v1';
+const USAGE_LOG_KEY = 'cf_stock_usage_v1';
+let products = [];
+let usageLog = [];
+let currentFilter = 'todos';
+
+const SAMPLE = [
+  {id:1,nombre:'Vitamina C inyectable',categoria:'Vitaminas',unidad:'ml',stock:180,minimo:200,costo:850,proveedor:'Droguería del Sud'},
+  {id:2,nombre:'Complejo B inyectable',categoria:'Vitaminas',unidad:'ml',stock:320,minimo:150,costo:620,proveedor:'Droguería del Sud'},
+  {id:3,nombre:'Glutatión',categoria:'Vitaminas',unidad:'ml',stock:45,minimo:100,costo:2100,proveedor:'Farma Insumos'},
+  {id:4,nombre:'Biotina ampollas',categoria:'Vitaminas',unidad:'ampollas',stock:60,minimo:30,costo:480,proveedor:'Droguería del Sud'},
+  {id:5,nombre:'Pellet Estradiol',categoria:'Hormonal',unidad:'unidades',stock:8,minimo:10,costo:35000,proveedor:'BioPellet Import'},
+  {id:6,nombre:'Pellet Testosterona',categoria:'Hormonal',unidad:'unidades',stock:14,minimo:8,costo:32000,proveedor:'BioPellet Import'},
+  {id:7,nombre:'Kit PRP (tubo + anticoagulante)',categoria:'PRP',unidad:'unidades',stock:22,minimo:15,costo:8500,proveedor:'MedSupply'},
+  {id:8,nombre:'Anestésico tópico',categoria:'PRP',unidad:'ml',stock:90,minimo:50,costo:1200,proveedor:'Farma Insumos'},
+  {id:9,nombre:'Toxina botulínica 100u',categoria:'Estética',unidad:'unidades',stock:3,minimo:5,costo:45000,proveedor:'Aesthetic Imports'},
+  {id:10,nombre:'Ácido hialurónico 1ml',categoria:'Estética',unidad:'unidades',stock:11,minimo:6,costo:28000,proveedor:'Aesthetic Imports'},
+  {id:11,nombre:'Jeringas 5ml',categoria:'Otros',unidad:'unidades',stock:230,minimo:100,costo:90,proveedor:'MedSupply'},
+  {id:12,nombre:'Guantes de nitrilo (caja x100)',categoria:'Otros',unidad:'unidades',stock:6,minimo:5,costo:8500,proveedor:'MedSupply'},
+];
+
+function genSampleUsage(){
+  const log = [];
+  const now = Date.now();
+  const day = 86400000;
+  const entries = [
+    {pid:1,cant:20,treat:'Sueroterapia'},{pid:2,cant:10,treat:'Sueroterapia'},{pid:1,cant:20,treat:'Sueroterapia'},
+    {pid:3,cant:15,treat:'Sueroterapia'},{pid:7,cant:1,treat:'PRP Facial'},{pid:8,cant:5,treat:'PRP Facial'},
+    {pid:1,cant:20,treat:'Sueroterapia'},{pid:5,cant:1,treat:'Pellet Hormonal'},{pid:7,cant:1,treat:'PRP Capilar'},
+    {pid:8,cant:5,treat:'PRP Capilar'},{pid:2,cant:10,treat:'Sueroterapia'},{pid:4,cant:2,treat:'Sueroterapia'},
+    {pid:6,cant:1,treat:'Pellet Hormonal'},{pid:1,cant:20,treat:'Sueroterapia'},{pid:7,cant:1,treat:'PRP Facial'},
+    {pid:8,cant:5,treat:'PRP Facial'},{pid:9,cant:1,treat:'Estética médica'},{pid:1,cant:20,treat:'Sueroterapia'},
+    {pid:3,cant:15,treat:'Sueroterapia'},{pid:2,cant:10,treat:'Sueroterapia'},{pid:10,cant:1,treat:'Estética médica'},
+    {pid:7,cant:1,treat:'PRP Capilar'},{pid:8,cant:5,treat:'PRP Capilar'},{pid:1,cant:20,treat:'Sueroterapia'},
+    {pid:5,cant:1,treat:'Pellet Hormonal'}
+  ];
+  entries.forEach((e,i)=>{
+    log.push({id:now-i, pid:e.pid, cantidad:e.cant, tratamiento:e.treat, fecha: new Date(now - (i*1.2*day)).toISOString().split('T')[0]});
+  });
+  return log;
+}
+
+function load(){
+  const s = localStorage.getItem(STOCK_KEY);
+  products = s ? JSON.parse(s) : JSON.parse(JSON.stringify(SAMPLE));
+  if(!s) localStorage.setItem(STOCK_KEY, JSON.stringify(products));
+
+  const u = localStorage.getItem(USAGE_LOG_KEY);
+  usageLog = u ? JSON.parse(u) : genSampleUsage();
+  if(!u) localStorage.setItem(USAGE_LOG_KEY, JSON.stringify(usageLog));
+
+  render();
+}
+function save(){ localStorage.setItem(STOCK_KEY, JSON.stringify(products)); }
+function saveUsageLog(){ localStorage.setItem(USAGE_LOG_KEY, JSON.stringify(usageLog)); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+function pct(p){ if(p.minimo<=0) return 100; return Math.max(0, Math.min(100, Math.round((p.stock / (p.minimo*2)) * 100))); }
+function estadoOf(p){
+  if(p.stock <= 0) return 'agotado';
+  if(p.stock < p.minimo) return 'bajo';
+  return 'ok';
+}
+function estadoBadge(p){
+  const e = estadoOf(p);
+  if(e==='agotado') return '<span class="badge badge-red">Agotado</span>';
+  if(e==='bajo') return '<span class="badge badge-warn">Stock bajo</span>';
+  return '<span class="badge badge-green">OK</span>';
+}
+
+function monthlyConsumption(pid){
+  const cutoff = Date.now() - 30*86400000;
+  return usageLog.filter(u => u.pid===pid && new Date(u.fecha).getTime() >= cutoff).reduce((sum,u)=>sum+u.cantidad,0);
+}
+
+function filterMatch(p){
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if(q && !p.nombre.toLowerCase().includes(q)) return false;
+  if(currentFilter==='todos') return true;
+  if(currentFilter==='bajo') return estadoOf(p)==='bajo';
+  if(currentFilter==='agotado') return estadoOf(p)==='agotado';
+  return p.categoria === currentFilter;
+}
+
+function setFilter(f, el){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render(){
+  const filtered = products.filter(filterMatch);
+  document.getElementById('stock-sub').textContent = filtered.length + ' insumo' + (filtered.length!==1?'s':'') + (currentFilter!=='todos'?' (filtrado)':'');
+
+  document.getElementById('stat-total').textContent = products.length;
+  const lowCount = products.filter(p=>estadoOf(p)==='bajo').length;
+  const emptyCount = products.filter(p=>estadoOf(p)==='agotado').length;
+  document.getElementById('stat-low').textContent = lowCount;
+  document.getElementById('stat-empty').textContent = emptyCount;
+  const totalValue = products.reduce((s,p)=>s+(p.stock*(p.costo||0)),0);
+  document.getElementById('stat-value').textContent = '$' + totalValue.toLocaleString('es-AR');
+
+  const alertBanner = document.getElementById('alert-banner');
+  const critical = products.filter(p=>estadoOf(p)!=='ok');
+  if(critical.length){
+    alertBanner.classList.remove('hidden');
+    document.getElementById('alert-text').textContent = `${critical.length} insumo${critical.length!==1?'s':''} requiere${critical.length!==1?'n':''} reposición: ${critical.slice(0,3).map(p=>p.nombre).join(', ')}${critical.length>3?` y ${critical.length-3} más`:''}.`;
+  } else {
+    alertBanner.classList.add('hidden');
+  }
+
+  const tbody = document.getElementById('products-tbody');
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">No se encontraron insumos</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(p=>{
+      const p2 = pct(p);
+      const fillClass = estadoOf(p)==='agotado' ? 'empty' : estadoOf(p)==='bajo' ? 'warn' : '';
+      const monthly = monthlyConsumption(p.id);
+      return `<tr onclick="openEditProduct(${p.id})">
+        <td><div class="prod-name">${p.nombre}</div><div class="prod-cat">${p.categoria}</div></td>
+        <td><div>${p.stock} ${p.unidad}</div><div class="stock-bar"><div class="stock-fill ${fillClass}" style="width:${p2}%"></div></div></td>
+        <td>${p.minimo} ${p.unidad}</td>
+        <td>${monthly>0 ? monthly+' '+p.unidad : '<span style="color:var(--text3)">—</span>'}</td>
+        <td>${estadoBadge(p)}</td>
+        <td onclick="event.stopPropagation()"><button class="action-btn" onclick="openEditProduct(${p.id})">Editar</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderPredictions();
+}
+
+function renderPredictions(){
+  const grid = document.getElementById('predict-grid');
+  const withConsumption = products.map(p=>({p, monthly: monthlyConsumption(p.id)})).filter(x=>x.monthly>0).sort((a,b)=>b.monthly-a.monthly).slice(0,6);
+
+  if(!withConsumption.length){
+    grid.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px">Todavía no hay suficiente historial de uso para generar predicciones.</div>';
+    return;
+  }
+
+  grid.innerHTML = withConsumption.map(({p, monthly})=>{
+    const daysOfStock = monthly > 0 ? Math.round((p.stock / monthly) * 30) : null;
+    const suggestedOrder = Math.max(0, Math.ceil(monthly * 1.5 - p.stock));
+    let urgency = '';
+    if(daysOfStock !== null && daysOfStock <= 7) urgency = `<span style="color:var(--danger);font-weight:600">⚠ Se agota en ~${daysOfStock} días</span>`;
+    else if(daysOfStock !== null && daysOfStock <= 15) urgency = `<span style="color:var(--warning);font-weight:600">Se agota en ~${daysOfStock} días</span>`;
+    else if(daysOfStock !== null) urgency = `Stock para ~${daysOfStock} días`;
+    return `<div class="predict-card">
+      <div class="predict-prod">${p.nombre}</div>
+      <div class="predict-detail">Consumo mensual: <b>${monthly} ${p.unidad}</b><br>${urgency}<br>${suggestedOrder>0?`Sugerido pedir: <b>${suggestedOrder} ${p.unidad}</b>`:'Sin necesidad de pedido aún'}</div>
+    </div>`;
+  }).join('');
+}
+
+// PRODUCT MODAL
+function openNewProduct(){
+  document.getElementById('product-modal-title').textContent = 'Nuevo insumo';
+  document.getElementById('p-id').value = '';
+  document.getElementById('p-nombre').value = '';
+  document.getElementById('p-categoria').value = 'Vitaminas';
+  document.getElementById('p-unidad').value = 'ml';
+  document.getElementById('p-stock').value = '';
+  document.getElementById('p-minimo').value = '';
+  document.getElementById('p-costo').value = '';
+  document.getElementById('p-proveedor').value = '';
+  document.getElementById('p-delete-btn').style.display = 'none';
+  document.getElementById('modal-product').classList.remove('hidden');
+}
+function openEditProduct(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('product-modal-title').textContent = 'Editar insumo';
+  document.getElementById('p-id').value = p.id;
+  document.getElementById('p-nombre').value = p.nombre;
+  document.getElementById('p-categoria').value = p.categoria;
+  document.getElementById('p-unidad').value = p.unidad;
+  document.getElementById('p-stock').value = p.stock;
+  document.getElementById('p-minimo').value = p.minimo;
+  document.getElementById('p-costo').value = p.costo||'';
+  document.getElementById('p-proveedor').value = p.proveedor||'';
+  document.getElementById('p-delete-btn').style.display = 'inline-flex';
+  document.getElementById('modal-product').classList.remove('hidden');
+}
+function closeProductModal(){ document.getElementById('modal-product').classList.add('hidden'); }
+function saveProduct(){
+  const nombre = document.getElementById('p-nombre').value.trim();
+  if(!nombre){ alert('El nombre es obligatorio.'); return; }
+  const id = document.getElementById('p-id').value;
+  const data = {
+    nombre, categoria: document.getElementById('p-categoria').value,
+    unidad: document.getElementById('p-unidad').value,
+    stock: parseFloat(document.getElementById('p-stock').value)||0,
+    minimo: parseFloat(document.getElementById('p-minimo').value)||0,
+    costo: parseFloat(document.getElementById('p-costo').value)||0,
+    proveedor: document.getElementById('p-proveedor').value.trim()
+  };
+  if(id){
+    const idx = products.findIndex(x=>x.id===parseInt(id));
+    if(idx>=0) Object.assign(products[idx], data);
+    toast('Insumo actualizado');
+  } else {
+    data.id = Date.now();
+    products.push(data);
+    toast('Insumo agregado');
+  }
+  save(); closeProductModal(); render();
+}
+function deleteProduct(){
+  const id = parseInt(document.getElementById('p-id').value);
+  if(!confirm('¿Eliminar este insumo?')) return;
+  products = products.filter(x=>x.id!==id);
+  save(); closeProductModal(); render();
+  toast('Insumo eliminado');
+}
+
+// USAGE MODAL (registrar consumo -> descuenta stock)
+let usageRowCount = 0;
+function openUsageModal(){
+  document.getElementById('u-tratamiento').value = '';
+  document.getElementById('usage-rows').innerHTML = '';
+  usageRowCount = 0;
+  addUsageRow();
+  document.getElementById('modal-usage').classList.remove('hidden');
+}
+function closeUsageModal(){ document.getElementById('modal-usage').classList.add('hidden'); }
+function addUsageRow(){
+  usageRowCount++;
+  const rowId = 'urow-'+usageRowCount;
+  const options = products.map(p=>`<option value="${p.id}">${p.nombre} (${p.stock} ${p.unidad} disp.)</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'usage-row';
+  div.id = rowId;
+  div.innerHTML = `
+    <select class="u-product"><option value="">Seleccionar insumo...</option>${options}</select>
+    <input type="number" class="u-qty" placeholder="Cantidad" min="0">
+    <button onclick="document.getElementById('${rowId}').remove()"><i class="ti ti-trash"></i></button>
+  `;
+  document.getElementById('usage-rows').appendChild(div);
+}
+function saveUsage(){
+  const tratamiento = document.getElementById('u-tratamiento').value;
+  const rows = document.querySelectorAll('#usage-rows .usage-row');
+  let applied = 0;
+  let errors = [];
+  const fecha = new Date().toISOString().split('T')[0];
+
+  rows.forEach(row => {
+    const pid = parseInt(row.querySelector('.u-product').value);
+    const qty = parseFloat(row.querySelector('.u-qty').value);
+    if(!pid || !qty || qty<=0) return;
+    const prod = products.find(p=>p.id===pid);
+    if(!prod) return;
+    if(qty > prod.stock){
+      errors.push(`${prod.nombre}: solo hay ${prod.stock} ${prod.unidad} disponibles`);
+      return;
+    }
+    prod.stock -= qty;
+    usageLog.push({id:Date.now()+Math.random(), pid, cantidad:qty, tratamiento: tratamiento||'Sin especificar', fecha});
+    applied++;
+  });
+
+  if(errors.length){
+    alert('No se pudo aplicar el descuento en algunos insumos:\\n' + errors.join('\\n'));
+  }
+  if(applied===0 && !errors.length){
+    alert('Seleccioná al menos un insumo y cantidad.');
+    return;
+  }
+  save(); saveUsageLog(); closeUsageModal(); render();
+  toast(applied + ' insumo' + (applied!==1?'s':'') + ' descontado' + (applied!==1?'s':'') + ' del stock');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.add('hidden');}}));
+checkSession();
+</script>
+</body>
+</html>

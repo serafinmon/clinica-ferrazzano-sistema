@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Ferrazzano — Consentimientos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0eeea;--border:#e2dfd8;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a59e;
+  --accent:#2d6a4f;--accent-light:#e8f4ee;--accent-mid:#52b788;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --warning:#b7791f;--warning-light:#fef9ec;
+  --gold:#b8924a;--gold-light:#f7f1e3;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18181b;--surface:#27272a;--surface2:#3f3f46;--border:#3f3f46;
+  --text:#fafaf9;--text2:#a1a1aa;--text3:#71717a;
+  --accent-light:#1a2e25;--danger-light:#2c1a19;--warning-light:#2a2010;--gold-light:#2a2418}
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.clinic{font-size:13px;font-weight:500}
+.module{font-size:11px;color:var(--text3);margin-top:2px}
+.dot{width:8px;height:8px;background:var(--accent-mid);border-radius:50%;display:inline-block;margin-right:6px}
+.nav{padding:12px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:background .15s,color .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent)}
+.nav-item i{font-size:16px}
+a.nav-item{text-decoration:none}
+.nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;padding:8px 10px 4px;margin-top:8px;text-transform:uppercase}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer}
+.user-pill:hover{background:var(--surface2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:11px;color:var(--text3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative;width:230px}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;color:var(--text);outline:none}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#235c43}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+.drive-status{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);margin-bottom:8px;font-size:12px}
+.drive-status.connected{background:var(--accent-light);color:var(--accent)}
+.drive-connect-btn{width:100%;justify-content:center;font-size:12.5px;padding:7px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.action-btn{padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer}
+.action-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.close-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:4px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-mid);background:var(--surface)}
+.autocomplete-wrap{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:4px;max-height:160px;overflow-y:auto;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.1);display:none}
+.autocomplete-list.show{display:block}
+.autocomplete-item{padding:8px 12px;cursor:pointer;font-size:13px}
+.autocomplete-item:hover{background:var(--surface2)}
+
+.consent-text{background:var(--surface2);border-radius:var(--radius-sm);padding:14px 16px;font-size:12.5px;line-height:1.6;color:var(--text2);max-height:220px;overflow-y:auto;margin-bottom:14px;border:1px solid var(--border)}
+.consent-text h4{font-size:13px;color:var(--text);margin-bottom:6px;margin-top:10px}
+.consent-text h4:first-child{margin-top:0}
+.confirm-row{display:flex;align-items:flex-start;gap:8px;padding:10px 0;font-size:13px}
+.confirm-row input[type=checkbox]{width:auto;margin-top:2px}
+
+.sig-wrap{border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;position:relative;touch-action:none}
+.sig-wrap canvas{display:block;width:100%;height:160px;cursor:crosshair}
+.sig-placeholder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#c8c5bd;font-size:13px;pointer-events:none}
+.sig-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+.empty-state{padding:36px 20px;text-align:center;color:var(--text3)}
+.empty-state .ic{font-size:28px;display:block;margin-bottom:8px;opacity:.4}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.1);text-align:center}
+.login-logo{margin-bottom:24px}
+.login-logo .clinic{font-size:17px}
+.login-logo .module{font-size:12px;color:var(--text3);margin-top:4px}
+.login-card label{display:block;text-align:left;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;margin-top:18px}
+.login-card .btn-primary{width:100%;justify-content:center;margin-top:20px;padding:10px 14px;font-size:14px}
+.login-error{font-size:12px;color:var(--danger);margin-top:10px;min-height:16px}
+#app-root.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión — Acceso restringido</div>
+    </div>
+    <label for="login-pass">Contraseña</label>
+    <input type="password" id="login-pass" placeholder="Ingresá la contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="clinic"><span class="dot"></span>Clínica Ferrazzano</div>
+      <div class="module">Sistema de gestión</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <a href="clinica_ferrazzano_dashboard.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="clinica_ferrazzano_pacientes.html" class="nav-item"><i class="ti ti-users"></i> Pacientes</a>
+      <a href="clinica_ferrazzano_agenda.html" class="nav-item"><i class="ti ti-calendar"></i> Agenda</a>
+      <div class="nav-section">Clínica</div>
+      <a href="clinica_ferrazzano_stock.html" class="nav-item"><i class="ti ti-package"></i> Stock</a>
+      <a href="clinica_ferrazzano_pagos.html" class="nav-item"><i class="ti ti-credit-card"></i> Pagos</a>
+      <a href="clinica_ferrazzano_profesionales.html" class="nav-item"><i class="ti ti-id-badge"></i> Profesionales</a>
+      <a href="clinica_ferrazzano_consentimientos.html" class="nav-item active"><i class="ti ti-file-text"></i> Consentimientos</a>
+      <div class="nav-section">Admin</div>
+      <a href="clinica_ferrazzano_reportes.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reportes</a>
+      <a href="clinica_ferrazzano_configuracion.html" class="nav-item"><i class="ti ti-settings"></i> Configuración</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div id="drive-status-wrap"></div>
+      <div class="user-pill" onclick="logout()" title="Cerrar sesión">
+        <div class="avatar">SF</div>
+        <div><div class="user-name">Serafin</div><div class="user-role">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Consentimientos informados</div>
+        <div class="topbar-sub" id="consent-sub">Cargando...</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" id="search-input" placeholder="Buscar paciente..." oninput="render()">
+        </div>
+        <button class="btn" onclick="openEditorModal()"><i class="ti ti-file-pencil"></i> Editor de textos legales</button>
+        <button class="btn btn-primary" onclick="openNewConsent()"><i class="ti ti-plus"></i> Nuevo consentimiento</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Consentimientos firmados</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">total registrados</div></div>
+        <div class="stat-card"><div class="stat-label">Este mes</div><div class="stat-value" id="stat-month">—</div><div class="stat-sub">firmados en el período</div></div>
+        <div class="stat-card"><div class="stat-label">Subidos a Drive</div><div class="stat-value" id="stat-drive">—</div><div class="stat-sub">con respaldo en la nube</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Paciente</th><th>Tratamiento</th><th>Fecha</th><th>DNI</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody id="consents-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITOR DE TEXTOS LEGALES -->
+<div class="modal-overlay hidden" id="modal-editor">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <span class="modal-title">Editor de textos legales por tratamiento</span>
+      <button class="close-btn" onclick="closeEditorModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--warning-light);color:var(--warning);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;margin-bottom:14px">
+        <i class="ti ti-alert-triangle"></i> Estos textos fueron redactados como base siguiendo la Ley 26.529 (Derechos del Paciente y Consentimiento Informado), pero deben ser revisados y aprobados por tu abogado y la médica responsable antes de usarse con pacientes reales.
+      </div>
+      <div class="form-group full" style="margin-bottom:12px">
+        <label>Tratamiento a editar</label>
+        <select id="editor-treatment-select" onchange="loadEditorText()"></select>
+      </div>
+      <label style="display:block;margin-bottom:6px">Texto del consentimiento (podés editarlo libremente)</label>
+      <textarea id="editor-textarea" style="min-height:320px;font-family:inherit;font-size:12.5px;line-height:1.6"></textarea>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">Usá los marcadores {{PACIENTE}}, {{DNI}}, {{FECHA}}, {{PROFESIONAL}} donde quieras que se reemplacen automáticamente por los datos reales al generar el PDF.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:var(--danger-light);color:var(--danger);border-color:var(--danger);margin-right:auto" onclick="resetEditorText()"><i class="ti ti-refresh"></i> Restaurar texto base</button>
+      <button class="btn" onclick="closeEditorModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditorText()"><i class="ti ti-check"></i> Guardar texto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO CONSENTIMIENTO -->
+<div class="modal-overlay hidden" id="modal-consent">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo consentimiento informado</span>
+      <button class="close-btn" onclick="closeConsentModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="form-group full autocomplete-wrap">
+          <label>Paciente *</label>
+          <input id="c-paciente" placeholder="Buscar paciente..." oninput="searchPatientAC()" autocomplete="off">
+          <input type="hidden" id="c-paciente-id">
+          <input type="hidden" id="c-paciente-dni">
+          <div class="autocomplete-list" id="ac-list"></div>
+        </div>
+        <div class="form-group"><label>DNI *</label><input id="c-dni" placeholder="30.123.456"></div>
+        <div class="form-group"><label>Fecha</label><input id="c-fecha" type="date"></div>
+        <div class="form-group full"><label>Tratamiento a realizar *</label>
+          <select id="c-tratamiento" onchange="updateConsentText()"><option value="">—</option></select>
+        </div>
+        <div class="form-group full"><label>Profesional responsable</label>
+          <select id="c-prof"><option>Dra. Ferrazzano</option><option>Cosmiatría</option></select>
+        </div>
+      </div>
+
+      <label style="display:block;margin-bottom:6px">Texto del consentimiento</label>
+      <div class="consent-text" id="consent-text-body"></div>
+
+      <div class="confirm-row">
+        <input type="checkbox" id="c-confirm1">
+        <label for="c-confirm1" style="font-weight:400">Declaro haber leído y comprendido la información brindada sobre el procedimiento, sus riesgos y beneficios.</label>
+      </div>
+      <div class="confirm-row">
+        <input type="checkbox" id="c-confirm2">
+        <label for="c-confirm2" style="font-weight:400">Confirmo que he podido realizar preguntas y todas fueron respondidas a mi satisfacción.</label>
+      </div>
+
+      <label style="display:block;margin:14px 0 6px">Firma del paciente</label>
+      <div class="sig-wrap" id="sig-wrap">
+        <canvas id="sig-canvas"></canvas>
+        <div class="sig-placeholder" id="sig-placeholder">Firmá aquí con el dedo o el mouse</div>
+      </div>
+      <div class="sig-actions">
+        <button class="btn" onclick="clearSignature()"><i class="ti ti-eraser"></i> Borrar firma</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeConsentModal()">Cancelar</button>
+      <button class="btn btn-primary" id="generate-btn" onclick="generateConsent()"><i class="ti ti-file-check"></i> Generar y guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div><!-- /#app-root -->
+
+<script>
+const LOGIN_SESSION_KEY = 'cf_session_v1';
+const APP_PASSWORD = 'Ferrazzano2026';
+function checkSession(){ if(sessionStorage.getItem(LOGIN_SESSION_KEY)==='ok'){ showApp(); } else { document.getElementById('login-pass').focus(); } }
+function doLogin(){
+  const pass = document.getElementById('login-pass').value;
+  if(pass === APP_PASSWORD){ sessionStorage.setItem(LOGIN_SESSION_KEY,'ok'); showApp(); }
+  else { document.getElementById('login-error').textContent='Contraseña incorrecta. Intentá de nuevo.'; document.getElementById('login-pass').value=''; document.getElementById('login-pass').focus(); }
+}
+function showApp(){ document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-root').classList.remove('hidden'); loadAll(); }
+function logout(){ sessionStorage.removeItem(LOGIN_SESSION_KEY); location.reload(); }
+
+const CONSENTS_KEY = 'cf_consents_v1';
+let patients = [];
+let consents = [];
+
+const SAMPLE_PATIENTS_FALLBACK = [
+  {id:1,nombre:'Valentina',apellido:'Rossi',dni:'28.441.002',tel:'+54 9 11 5523-1102'},
+  {id:2,nombre:'Gabriela',apellido:'Méndez',dni:'32.110.887',tel:'+54 9 11 6612-0043'},
+  {id:3,nombre:'Carolina',apellido:'Ferretti',dni:'35.772.301',tel:'+54 9 11 4478-9921'},
+];
+
+function todayISO(){ return new Date().toISOString().split('T')[0]; }
+
+function loadAll(){
+  const ps = localStorage.getItem('cf_patients_v2');
+  patients = ps ? JSON.parse(ps) : SAMPLE_PATIENTS_FALLBACK;
+  consents = JSON.parse(localStorage.getItem(CONSENTS_KEY) || '[]');
+  populateTreatmentSelects();
+  render();
+}
+function saveConsents(){ localStorage.setItem(CONSENTS_KEY, JSON.stringify(consents)); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function fmtDate(d){ if(!d) return '—'; return new Date(d+'T12:00').toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function render(){
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const filtered = consents.filter(c => !q || c.paciente.toLowerCase().includes(q));
+  document.getElementById('consent-sub').textContent = consents.length + ' consentimiento' + (consents.length!==1?'s':'') + ' registrados';
+
+  document.getElementById('stat-total').textContent = consents.length;
+  const now = new Date();
+  document.getElementById('stat-month').textContent = consents.filter(c=>{ const d=new Date(c.fecha); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); }).length;
+  document.getElementById('stat-drive').textContent = consents.filter(c=>c.driveUploaded).length;
+
+  const tbody = document.getElementById('consents-tbody');
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">Sin consentimientos registrados todavía</td></tr>';
+    return;
+  }
+  const sorted = [...filtered].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  tbody.innerHTML = sorted.map(c=>`
+    <tr>
+      <td style="font-weight:500">${c.paciente}</td>
+      <td>${c.tratamiento}</td>
+      <td>${fmtDate(c.fecha)}</td>
+      <td>${c.dni||'—'}</td>
+      <td>${c.driveUploaded ? '<span class="badge badge-green"><i class="ti ti-brand-google-drive" style="font-size:11px"></i> En Drive</span>' : '<span class="badge badge-gray">Solo local</span>'}</td>
+      <td><button class="action-btn" onclick="redownloadPdf('${c.id}')"><i class="ti ti-download" style="font-size:11px"></i> PDF</button></td>
+    </tr>`).join('');
+}
+
+// ===== CONSENT TEXTS BY TREATMENT (base drafted per Ley 26.529 — pending lawyer review) =====
+const TREATMENTS = [
+  'Pellet Hormonal Bioidéntico',
+  'Sueroterapia Vitamínica',
+  'PRP Facial',
+  'PRP Capilar',
+  'Terapias Biológicas Autólogas',
+  'Medicina Funcional',
+  'Péptidos',
+  'Toxina botulínica (Botox)',
+  'Ácido hialurónico / Fillers',
+  'Bioestimuladores',
+  'Peeling / HIFU',
+  'Otro procedimiento estético/médico'
+];
+
+const CONSENT_BASE_TEXTS = {
+
+'Pellet Hormonal Bioidéntico': `CONSENTIMIENTO INFORMADO — TERAPIA HORMONAL CON PELLETS BIOIDÉNTICOS
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado, y su Decreto Reglamentario 1089/2012)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, en uso de mis facultades, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara, suficiente y adecuada a mi capacidad de comprensión sobre los siguientes puntos, en los términos del artículo 5 de la Ley 26.529:
+
+1. ESTADO DE SALUD Y DIAGNÓSTICO
+Se me ha explicado que la indicación de esta terapia se basa en una evaluación clínica y/o de laboratorio de mi perfil hormonal, y que los resultados de dicha evaluación fueron discutidos conmigo previo a la decisión de iniciar el tratamiento.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la inserción subcutánea de pequeños implantes (pellets) que contienen hormonas bioidénticas (entre ellas, estradiol, testosterona y/o progesterona, según corresponda a mi caso), habitualmente en la región glútea, bajo anestesia local. Estos pellets liberan la hormona de forma gradual durante varias semanas o meses. El objetivo es compensar o equilibrar niveles hormonales disminuidos asociados a procesos como la perimenopausia, menopausia, andropausia u otras condiciones de déficit hormonal diagnosticadas.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que los beneficios esperados incluyen la mejora de síntomas asociados al déficit hormonal (fatiga, alteraciones del sueño, cambios de ánimo, disminución de la libido, sofocos, entre otros), aunque la respuesta es individual y no existe garantía de resultado.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de que este procedimiento conlleva riesgos, entre ellos: dolor, hematoma, sangrado o infección en el sitio de inserción; extrusión (expulsión) parcial o total del pellet; niveles hormonales por encima o por debajo del rango deseado, dado que la dosis liberada no puede ajustarse ni revertirse una vez colocado el implante salvo mediante su extracción quirúrgica; posibles efectos secundarios propios de la terapia hormonal (retención de líquidos, cambios de peso, acné, alteraciones del ánimo, tensión mamaria, alteraciones del ciclo menstrual, entre otros); y los riesgos generales asociados a toda terapia de reemplazo hormonal, que pueden incluir mayor riesgo cardiovascular o trombótico en determinados perfiles de paciente. Se me ha informado que la administración de hormonas mediante pellets es una preparación magistral personalizada y que, a diferencia de otras formas de administración hormonal, no cuenta con el mismo nivel de estandarización regulatoria, lo cual fue tenido en cuenta en la indicación de mi caso particular.
+
+5. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado las alternativas existentes para el abordaje de mi situación hormonal, incluyendo terapia hormonal por vía oral, transdérmica (parches o geles), u otras formas de administración, así como la opción de no realizar tratamiento hormonal alguno, con sus respectivos riesgos, beneficios y perjuicios comparativos.
+
+6. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este tratamiento implica la persistencia de los síntomas asociados a mi condición hormonal actual, sin que ello represente un riesgo inmediato para mi salud, salvo indicación médica en contrario.
+
+7. ANTECEDENTES Y CONTRAINDICACIONES
+Declaro haber informado al profesional sobre mis antecedentes personales y familiares relevantes, incluyendo antecedentes oncológicos (en particular de mama, útero u ovario), trombosis, enfermedad cardiovascular, hepática, o cualquier otra condición que pudiera contraindicar esta terapia, así como toda la medicación que consumo habitualmente.
+
+8. CONTROLES Y SEGUIMIENTO
+Me comprometo a asistir a los controles clínicos y/o de laboratorio indicados por el profesional para el seguimiento de la terapia.
+
+9. REVOCABILIDAD (Art. 10, Ley 26.529)
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento, sin necesidad de expresar causa, y que dicha revocación será respetada por el equipo médico.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, habiendo podido formular las preguntas que consideré necesarias y habiendo recibido respuestas satisfactorias, otorgo voluntariamente mi consentimiento para la realización del procedimiento de Terapia Hormonal con Pellets Bioidénticos en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Sueroterapia Vitamínica': `CONSENTIMIENTO INFORMADO — SUEROTERAPIA VITAMÍNICA (TERAPIA INTRAVENOSA)
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mi estado de salud actual, antecedentes médicos, alergias conocidas y medicación que consumo habitualmente, de manera previa a la indicación de este procedimiento.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la administración de una solución de vitaminas, minerales y/o nutrientes por vía intravenosa, mediante punción venosa periférica, con el objetivo de mejorar mi estado de hidratación, energía, y/o aportar micronutrientes según la indicación clínica de mi caso.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que los beneficios esperados son variables según cada persona y pueden incluir mejora del estado general, energía y bienestar percibido, sin que ello constituya garantía de resultado terapéutico específico.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos inherentes a la punción venosa y administración intravenosa, que incluyen: dolor o hematoma en el sitio de punción, flebitis (inflamación de la vena), infección local, reacciones alérgicas de distinta gravedad (incluyendo, en casos excepcionales, reacciones graves que requieran atención médica de urgencia), y malestar transitorio durante o después de la infusión (náuseas, mareos, sabor metálico, entre otros).
+
+5. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas como la suplementación por vía oral, cuya absorción y velocidad de acción difieren de la vía intravenosa.
+
+6. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter no esencial y de bienestar general.
+
+7. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes o durante el procedimiento, debiendo comunicarlo al profesional a cargo.
+
+8. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente y disipado mis dudas, otorgo voluntariamente mi consentimiento para la realización de Sueroterapia Vitamínica en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'PRP Facial': `CONSENTIMIENTO INFORMADO — PLASMA RICO EN PLAQUETAS (PRP) DE USO FACIAL
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mis antecedentes de salud, alergias, medicación habitual (en particular anticoagulantes o antiagregantes) y cualquier condición que pudiera afectar este procedimiento.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento, de carácter autólogo (utiliza mi propia sangre), consiste en la extracción de una muestra de sangre periférica, su posterior centrifugación para obtener una fracción rica en plaquetas y factores de crecimiento, y la posterior aplicación de dicha fracción en la piel del rostro mediante microinyecciones, con el objetivo de estimular procesos de regeneración tisular, mejorar la calidad, textura y luminosidad de la piel.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que los resultados son progresivos, requieren habitualmente más de una sesión, y son variables según cada persona, sin garantía de resultado específico.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados a la extracción de sangre (dolor, hematoma) y a las microinyecciones faciales: dolor, enrojecimiento, edema (hinchazón) e hematomas transitorios en la zona tratada, que habitualmente se resuelven dentro de los 7 a 10 días; riesgo de infección local en los sitios de punción; y, en casos excepcionales, lesión de estructuras adyacentes. Se me ha informado que pueden existir efectos no descritos a la fecha derivados de este procedimiento.
+
+5. CONTRAINDICACIONES Y CRITERIOS DE EXCLUSIÓN
+Declaro no padecer (o haber informado en caso de padecer) enfermedad infecciosa activa, trastornos de la coagulación, tratamiento con anticoagulantes, inmunosupresión, cáncer activo o en seguimiento oncológico, ni otras condiciones que el profesional haya identificado como contraindicación para este procedimiento.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas estéticas faciales disponibles (entre ellas bioestimuladores, ácido hialurónico, u otros tratamientos), así como la opción de no realizar ningún procedimiento.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter estético y no esencial.
+
+8. USO EXCLUSIVO DE LA MUESTRA
+Se me ha informado que la sangre extraída se utiliza exclusivamente para este procedimiento y es descartada conforme a normativa vigente una vez utilizada.
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización de PRP de uso facial en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'PRP Capilar': `CONSENTIMIENTO INFORMADO — PLASMA RICO EN PLAQUETAS (PRP) DE USO CAPILAR
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mis antecedentes de salud, alergias, medicación habitual (en particular anticoagulantes) y el tipo y evolución de mi pérdida o debilitamiento capilar.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento, de carácter autólogo, consiste en la extracción de sangre periférica, su centrifugación para obtener la fracción rica en plaquetas, y su posterior aplicación mediante microinyecciones en el cuero cabelludo, con el objetivo de estimular los folículos pilosos y favorecer el crecimiento y/o fortalecimiento capilar.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que los resultados son progresivos, requieren habitualmente un protocolo de varias sesiones, y son variables según la causa y el grado de mi afección capilar, sin garantía de resultado específico ni de detención completa de la caída del cabello.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados: dolor durante y después de las microinyecciones en el cuero cabelludo, hematomas, edema local transitorio, riesgo de infección local en los sitios de punción, y la posibilidad de que el tratamiento no detenga la progresión de cuadros de alopecia de causa hormonal, genética u otra no abordable mediante PRP.
+
+5. CONTRAINDICACIONES Y CRITERIOS DE EXCLUSIÓN
+Declaro no padecer (o haber informado en caso de padecer) enfermedad infecciosa activa del cuero cabelludo, trastornos de la coagulación, tratamiento con anticoagulantes, inmunosupresión, ni cáncer activo o en seguimiento oncológico.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas para el abordaje de la caída capilar (tratamientos tópicos, orales, u otros), así como la opción de no realizar tratamiento alguno.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento implica la continuidad del proceso de caída o debilitamiento capilar según su causa de base.
+
+8. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+9. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización de PRP de uso capilar en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Terapias Biológicas Autólogas': `CONSENTIMIENTO INFORMADO — TERAPIAS BIOLÓGICAS AUTÓLOGAS
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mi estado de salud, antecedentes médicos relevantes y la condición que motiva la indicación de esta terapia.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la utilización de material biológico obtenido de mi propio organismo (autólogo), el cual es procesado mediante técnicas específicas indicadas por el profesional y posteriormente reintroducido o aplicado con fines regenerativos y/o terapéuticos, según mi indicación clínica particular.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado sobre el objetivo terapéutico específico de mi caso y que los resultados son individuales, progresivos y no garantizados.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados al procedimiento de extracción y/o aplicación del material biológico autólogo, que pueden incluir: dolor, hematoma o sangrado en el sitio de extracción o aplicación; riesgo de infección local; reacciones inflamatorias transitorias en la zona tratada; y la posibilidad de que existan efectos no completamente descritos en la literatura médica a la fecha, dado el carácter en desarrollo de este tipo de abordajes biológicos.
+
+5. CONTRAINDICACIONES
+Declaro haber informado al profesional sobre cualquier condición que pudiera contraindicar este procedimiento, incluyendo enfermedades infecciosas activas, trastornos de la coagulación, inmunosupresión, o antecedentes oncológicos.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado las alternativas terapéuticas disponibles para mi condición, así como las consecuencias de no realizar este ni ningún otro procedimiento.
+
+7. CARÁCTER DEL TRATAMIENTO
+Se me ha informado que se trata de un procedimiento que utiliza exclusivamente material biológico propio, y que dicho material no será utilizado con fines distintos a los aquí consentidos.
+
+8. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+9. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización de esta Terapia Biológica Autóloga en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Medicina Funcional': `CONSENTIMIENTO INFORMADO — EVALUACIÓN Y TRATAMIENTO DE MEDICINA FUNCIONAL
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber proporcionado información completa y veraz sobre mi historia clínica, hábitos, antecedentes familiares y personales, síntomas actuales y estudios previos relevantes para el abordaje funcional de mi caso.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El abordaje de Medicina Funcional consiste en una evaluación clínica integral orientada a identificar causas subyacentes de desequilibrios en mi salud, pudiendo incluir indicación de estudios de laboratorio específicos, ajustes nutricionales, suplementación, cambios de estilo de vida y/u otras intervenciones no invasivas, con el objetivo de optimizar mi estado de salud general.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que los beneficios esperados son individuales y dependen de mi adherencia al plan propuesto, sin que constituyan garantía de resolución de síntomas o condiciones preexistentes.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de que, si bien el abordaje funcional es en general de bajo riesgo, ciertos suplementos, cambios alimentarios o protocolos pueden generar efectos adversos individuales (intolerancias, interacciones con medicación que consumo, molestias digestivas, entre otros), por lo cual me comprometo a informar cualquier medicación o tratamiento concurrente.
+
+5. ALTERNATIVAS
+Se me han explicado las alternativas existentes, incluyendo el seguimiento por medicina convencional exclusivamente, así como la posibilidad de combinar ambos abordajes.
+
+6. CONSECUENCIAS DE NO REALIZAR EL ABORDAJE PROPUESTO
+Comprendo que la no realización de este abordaje no implica un riesgo inmediato para mi salud, sin perjuicio de la persistencia de los síntomas o condiciones por las que consulto.
+
+7. NATURALEZA COMPLEMENTARIA
+Entiendo que el abordaje de Medicina Funcional no reemplaza, en los casos que correspondiere, el tratamiento o seguimiento indicado por especialistas médicos convencionales para patologías diagnosticadas, y que cualquier estudio o tratamiento de relevancia será comunicado para su correcta articulación.
+
+8. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento o interrumpir el plan propuesto en cualquier momento.
+
+9. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la evaluación y abordaje de Medicina Funcional en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Péptidos': `CONSENTIMIENTO INFORMADO — TERAPIA CON PÉPTIDOS
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mi estado de salud, antecedentes médicos, medicación habitual y la condición que motiva la indicación de esta terapia.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la administración de péptidos (moléculas compuestas por cadenas de aminoácidos) por la vía indicada por el profesional (inyectable subcutánea u otra), con el objetivo terapéutico específico definido para mi caso, que puede incluir fines relacionados con regeneración, composición corporal, recuperación u otros según indicación médica particular.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado sobre el objetivo esperado específico de la terapia indicada en mi caso, así como que los resultados son individuales y no garantizados.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de que la terapia con péptidos puede conllevar riesgos, entre ellos: reacciones en el sitio de inyección (dolor, enrojecimiento, hematoma); reacciones alérgicas; efectos sobre el equilibrio hormonal o metabólico; y que se trata de un campo terapéutico en evolución, donde determinados péptidos pueden no contar con la misma evidencia científica robusta ni el mismo nivel de aprobación regulatoria que los fármacos convencionales, lo cual ha sido tenido en cuenta en la indicación de mi caso particular y me ha sido explicado por el profesional.
+
+5. CONTRAINDICACIONES
+Declaro haber informado al profesional sobre cualquier condición de salud, antecedente oncológico, o medicación que pudiera contraindicar esta terapia.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado las alternativas existentes para abordar mi objetivo de salud o estético, así como la opción de no realizar esta terapia.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo las consecuencias de no realizar este tratamiento, las cuales me han sido explicadas en relación a mi caso particular.
+
+8. SEGUIMIENTO
+Me comprometo a asistir a los controles indicados por el profesional para el seguimiento de esta terapia.
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización de la Terapia con Péptidos en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Toxina botulínica (Botox)': `CONSENTIMIENTO INFORMADO — APLICACIÓN DE TOXINA BOTULÍNICA
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre antecedentes de salud relevantes, alergias, embarazo o lactancia (en su caso), y enfermedades neuromusculares que pudiera padecer.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la inyección de toxina botulínica en músculos específicos del rostro (u otra zona indicada), con el objetivo de reducir temporalmente la actividad muscular y, con ello, la apariencia de líneas de expresión y arrugas dinámicas.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que el efecto es temporal (habitualmente entre 3 y 6 meses), progresivo en su instalación (entre 3 y 14 días para el efecto completo), y variable según cada persona.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados, que incluyen: dolor, enrojecimiento o hematoma en los sitios de inyección; asimetría facial transitoria; ptosis (caída) palpebral o de la ceja transitoria; cefalea; en casos infrecuentes, reacciones alérgicas; y la posibilidad de que el resultado no cumpla completamente con la expectativa estética, requiriendo eventual retoque.
+
+5. CONTRAINDICACIONES
+Declaro no padecer (o haber informado en caso de padecer) enfermedades neuromusculares (como miastenia gravis), embarazo, lactancia, infección activa en la zona a tratar, ni alergia conocida a alguno de los componentes del producto.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas estéticas disponibles para el abordaje de líneas de expresión (entre ellas, ácido hialurónico, bioestimuladores u otros), así como la opción de no realizar ningún procedimiento.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter estético y no esencial.
+
+8. RECOMENDACIONES POST-PROCEDIMIENTO
+Me comprometo a seguir las indicaciones post-procedimiento brindadas por el profesional (entre ellas, evitar manipular la zona tratada y evitar ejercicio intenso en las horas posteriores).
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la aplicación de Toxina Botulínica en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Ácido hialurónico / Fillers': `CONSENTIMIENTO INFORMADO — APLICACIÓN DE ÁCIDO HIALURÓNICO (RELLENOS DÉRMICOS)
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre antecedentes de salud relevantes, alergias conocidas, embarazo o lactancia (en su caso), y tratamientos estéticos previos en la zona a tratar.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la inyección de ácido hialurónico en la zona facial (u otra zona) indicada, con el objetivo de aportar volumen, hidratación y/o corregir surcos y depresiones cutáneas según mi indicación particular.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que el resultado es inmediato en cuanto al volumen aportado, con una duración habitual de entre 6 y 18 meses según la zona y el producto utilizado, y que es reabsorbible con el tiempo.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados, que incluyen: dolor, enrojecimiento, edema o hematoma en los sitios de inyección; asimetría o resultado distinto al esperado; formación de nódulos o irregularidades palpables; en casos infrecuentes, reacciones alérgicas, granulomas, o complicaciones vasculares (oclusión de un vaso sanguíneo) que, de presentarse, requieren atención médica inmediata y han sido informadas como riesgo posible aunque infrecuente de este tipo de procedimiento.
+
+5. CONTRAINDICACIONES
+Declaro no padecer (o haber informado en caso de padecer) infección activa en la zona a tratar, alergia conocida a alguno de los componentes, trastornos de la coagulación relevantes, ni embarazo o lactancia.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas estéticas disponibles, así como la opción de no realizar ningún procedimiento.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter estético y no esencial.
+
+8. RECOMENDACIONES POST-PROCEDIMIENTO
+Me comprometo a seguir las indicaciones post-procedimiento brindadas por el profesional y a contactar de inmediato a la clínica ante dolor intenso, cambio de coloración de la piel, o cualquier signo de alarma en la zona tratada.
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la aplicación de Ácido Hialurónico en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Bioestimuladores': `CONSENTIMIENTO INFORMADO — APLICACIÓN DE BIOESTIMULADORES DE COLÁGENO
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre antecedentes de salud relevantes, alergias conocidas, embarazo o lactancia (en su caso), y tratamientos estéticos previos en la zona a tratar.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la inyección de un producto bioestimulador (que puede contener, según indicación, ácido poli-L-láctico, hidroxiapatita de calcio, polinucleótidos u otros principios activos) en la zona indicada, con el objetivo de estimular la producción natural de colágeno y mejorar progresivamente la firmeza y calidad de la piel.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que el resultado es progresivo (no inmediato), requiere habitualmente más de una sesión, y su duración y magnitud son variables según cada persona.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados, que incluyen: dolor, enrojecimiento, edema o hematoma en los sitios de inyección; formación de nódulos palpables o visibles, en algunos casos de aparición tardía; asimetría; y en casos infrecuentes, reacciones alérgicas o granulomas.
+
+5. CONTRAINDICACIONES
+Declaro no padecer (o haber informado en caso de padecer) infección activa en la zona a tratar, alergia conocida a alguno de los componentes, enfermedades autoinmunes relevantes, ni embarazo o lactancia.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas estéticas disponibles, así como la opción de no realizar ningún procedimiento.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter estético y no esencial.
+
+8. RECOMENDACIONES POST-PROCEDIMIENTO
+Me comprometo a seguir las indicaciones post-procedimiento brindadas por el profesional, incluyendo masajes u otros cuidados indicados.
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la aplicación de Bioestimuladores en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Peeling / HIFU': `CONSENTIMIENTO INFORMADO — PEELING QUÍMICO Y/O HIFU (ULTRASONIDO FOCALIZADO DE ALTA INTENSIDAD)
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre antecedentes de salud relevantes, alergias, fototipo de piel, exposición solar reciente, embarazo o lactancia (en su caso), y tratamientos estéticos previos en la zona a tratar.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+El procedimiento consiste en la aplicación de un agente exfoliante químico sobre la piel (peeling) y/o la aplicación de energía de ultrasonido focalizado (HIFU) sobre tejido facial y/o corporal, con el objetivo de mejorar la textura, luminosidad y/o firmeza de la piel, según la indicación específica de mi caso.
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado que el resultado es progresivo, puede requerir más de una sesión, y es variable según cada persona y tipo de piel.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos asociados: enrojecimiento, sensación de ardor o calor, descamación de la piel (en peeling), edema transitorio, y en casos infrecuentes hiperpigmentación o hipopigmentación, quemaduras superficiales, o cicatrización anómala. En el caso de HIFU, adicionalmente: dolor o molestia durante la aplicación, eritema transitorio, y en casos infrecuentes, quemaduras o nódulos.
+
+5. CONTRAINDICACIONES
+Declaro no padecer (o haber informado en caso de padecer) infección o herida activa en la zona a tratar, exposición solar reciente o prevista de forma intensa, enfermedades dermatológicas activas en la zona, embarazo o lactancia, ni el uso reciente de medicación fotosensibilizante o derivados de la vitamina A (isotretinoína) sin la pauta de suspensión indicada por el profesional.
+
+6. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado alternativas estéticas disponibles, así como la opción de no realizar ningún procedimiento.
+
+7. CONSECUENCIAS DE NO REALIZAR EL PROCEDIMIENTO
+Comprendo que la no realización de este procedimiento no implica riesgo para mi salud, dado su carácter estético y no esencial.
+
+8. RECOMENDACIONES POST-PROCEDIMIENTO
+Me comprometo a seguir las indicaciones post-procedimiento brindadas por el profesional, incluyendo el uso de protección solar y evitar la exposición solar directa en el período indicado.
+
+9. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+10. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización del procedimiento de Peeling / HIFU en Clínica Ferrazzano, en la fecha {{FECHA}}.`,
+
+'Otro procedimiento estético/médico': `CONSENTIMIENTO INFORMADO — PROCEDIMIENTO ESTÉTICO/MÉDICO
+(Conforme Ley 26.529 de Derechos del Paciente, Historia Clínica y Consentimiento Informado)
+
+Yo, {{PACIENTE}}, DNI {{DNI}}, declaro que el profesional {{PROFESIONAL}} de Clínica Ferrazzano me ha informado de manera clara y suficiente sobre los siguientes puntos:
+
+1. ESTADO DE SALUD
+Declaro haber informado al profesional sobre mi estado de salud, antecedentes médicos relevantes y la condición que motiva la indicación de este procedimiento.
+
+2. PROCEDIMIENTO PROPUESTO Y OBJETIVOS
+[Este espacio debe completarse con la descripción específica del procedimiento no listado en las categorías estándar del sistema, sus objetivos y la técnica a utilizar.]
+
+3. BENEFICIOS ESPERADOS
+Se me ha informado sobre los beneficios esperados específicos de este procedimiento y que los resultados son individuales y no garantizados.
+
+4. RIESGOS, MOLESTIAS Y EFECTOS ADVERSOS PREVISIBLES
+He sido informado/a de los riesgos generales asociados a procedimientos médicos y/o estéticos, así como de los riesgos específicos de este procedimiento en particular, los cuales fueron detallados verbalmente por el profesional.
+
+5. ALTERNATIVAS TERAPÉUTICAS
+Se me han explicado las alternativas existentes y las consecuencias de no realizar este ni ningún otro procedimiento.
+
+6. REVOCABILIDAD
+Entiendo que puedo revocar este consentimiento en cualquier momento antes de la realización del procedimiento.
+
+7. DECLARACIÓN DE CONSENTIMIENTO
+Habiendo comprendido la información precedente, otorgo voluntariamente mi consentimiento para la realización de este procedimiento en Clínica Ferrazzano, en la fecha {{FECHA}}.`
+
+};
+
+const CONSENT_TEXTS_KEY = 'cf_consent_texts_v1';
+let consentTexts = JSON.parse(localStorage.getItem(CONSENT_TEXTS_KEY) || 'null') || JSON.parse(JSON.stringify(CONSENT_BASE_TEXTS));
+
+function populateTreatmentSelects(){
+  const opts = '<option value="">—</option>' + TREATMENTS.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('c-tratamiento').innerHTML = opts;
+  document.getElementById('editor-treatment-select').innerHTML = TREATMENTS.map(t=>`<option>${t}</option>`).join('');
+}
+
+function fillTemplate(text, vars){
+  return text
+    .replace(/\{\{PACIENTE\}\}/g, vars.paciente)
+    .replace(/\{\{DNI\}\}/g, vars.dni)
+    .replace(/\{\{FECHA\}\}/g, vars.fecha)
+    .replace(/\{\{PROFESIONAL\}\}/g, vars.prof);
+}
+
+function updateConsentText(){
+  const patient = document.getElementById('c-paciente').value || '[Paciente]';
+  const dni = document.getElementById('c-dni').value || '[DNI]';
+  const treatment = document.getElementById('c-tratamiento').value;
+  const prof = document.getElementById('c-prof').value || '[Profesional]';
+  const fecha = fmtDate(document.getElementById('c-fecha').value);
+  const box = document.getElementById('consent-text-body');
+  if(!treatment){ box.innerHTML = '<span style="color:var(--text3)">Seleccioná un tratamiento para ver el texto del consentimiento.</span>'; return; }
+  const raw = consentTexts[treatment] || CONSENT_BASE_TEXTS[treatment] || '';
+  const filled = fillTemplate(raw, {paciente:patient, dni, fecha, prof});
+  box.innerHTML = filled.split('\n\n').map(p=>`<p style="margin-bottom:8px">${p.replace(/\n/g,'<br>')}</p>`).join('');
+}
+
+// ===== EDITOR DE TEXTOS LEGALES =====
+function openEditorModal(){
+  document.getElementById('editor-treatment-select').value = TREATMENTS[0];
+  loadEditorText();
+  document.getElementById('modal-editor').classList.remove('hidden');
+}
+function closeEditorModal(){ document.getElementById('modal-editor').classList.add('hidden'); }
+function loadEditorText(){
+  const t = document.getElementById('editor-treatment-select').value;
+  document.getElementById('editor-textarea').value = consentTexts[t] || CONSENT_BASE_TEXTS[t] || '';
+}
+function saveEditorText(){
+  const t = document.getElementById('editor-treatment-select').value;
+  consentTexts[t] = document.getElementById('editor-textarea').value;
+  localStorage.setItem(CONSENT_TEXTS_KEY, JSON.stringify(consentTexts));
+  toast('Texto guardado para "'+t+'"');
+  updateConsentText();
+}
+function resetEditorText(){
+  const t = document.getElementById('editor-treatment-select').value;
+  if(!confirm('¿Restaurar el texto base original para "'+t+'"? Se perderán los cambios manuales.')) return;
+  consentTexts[t] = CONSENT_BASE_TEXTS[t];
+  localStorage.setItem(CONSENT_TEXTS_KEY, JSON.stringify(consentTexts));
+  document.getElementById('editor-textarea').value = consentTexts[t];
+  toast('Texto base restaurado');
+}
+
+// ===== MODAL =====
+function openNewConsent(){
+  document.getElementById('c-paciente').value = '';
+  document.getElementById('c-paciente-id').value = '';
+  document.getElementById('c-dni').value = '';
+  document.getElementById('c-fecha').value = todayISO();
+  document.getElementById('c-tratamiento').value = '';
+  document.getElementById('c-prof').value = 'Dra. Ferrazzano';
+  document.getElementById('c-confirm1').checked = false;
+  document.getElementById('c-confirm2').checked = false;
+  updateConsentText();
+  document.getElementById('modal-consent').classList.remove('hidden');
+  setTimeout(initSignaturePad, 50);
+  ['c-tratamiento','c-prof','c-dni','c-fecha'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', updateConsentText);
+  });
+}
+function closeConsentModal(){ document.getElementById('modal-consent').classList.add('hidden'); }
+
+function searchPatientAC(){
+  const q = document.getElementById('c-paciente').value.toLowerCase().trim();
+  const list = document.getElementById('ac-list');
+  document.getElementById('c-paciente-id').value = '';
+  if(!q){ list.classList.remove('show'); updateConsentText(); return; }
+  const matches = patients.filter(p => (p.nombre+' '+p.apellido).toLowerCase().includes(q)).slice(0,6);
+  if(!matches.length){ list.classList.remove('show'); return; }
+  list.innerHTML = matches.map(p=>`<div class="autocomplete-item" onclick="selectPatientAC(${p.id})"><div>${p.nombre} ${p.apellido}</div><div style="font-size:11px;color:var(--text3)">${p.dni||'Sin DNI'}</div></div>`).join('');
+  list.classList.add('show');
+  updateConsentText();
+}
+function selectPatientAC(id){
+  const p = patients.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('c-paciente').value = p.nombre+' '+p.apellido;
+  document.getElementById('c-paciente-id').value = p.id;
+  if(p.dni) document.getElementById('c-dni').value = p.dni;
+  document.getElementById('ac-list').classList.remove('show');
+  updateConsentText();
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.autocomplete-wrap')) document.getElementById('ac-list')?.classList.remove('show');
+});
+document.getElementById('c-paciente').addEventListener('input', updateConsentText);
+
+// ===== SIGNATURE PAD =====
+let sigCanvas, sigCtx, isDrawing=false, hasSignature=false;
+function initSignaturePad(){
+  sigCanvas = document.getElementById('sig-canvas');
+  const wrap = document.getElementById('sig-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  sigCanvas.width = rect.width * ratio;
+  sigCanvas.height = 160 * ratio;
+  sigCtx = sigCanvas.getContext('2d');
+  sigCtx.scale(ratio, ratio);
+  sigCtx.strokeStyle = '#1a1916';
+  sigCtx.lineWidth = 2;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  hasSignature = false;
+  document.getElementById('sig-placeholder').style.display = 'block';
+
+  function getPos(e){
+    const r = sigCanvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  }
+  function start(e){ e.preventDefault(); isDrawing=true; document.getElementById('sig-placeholder').style.display='none'; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); }
+  function move(e){ if(!isDrawing) return; e.preventDefault(); const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); hasSignature=true; }
+  function end(){ isDrawing=false; }
+
+  sigCanvas.onmousedown = start; sigCanvas.onmousemove = move; sigCanvas.onmouseup = end; sigCanvas.onmouseleave = end;
+  sigCanvas.ontouchstart = start; sigCanvas.ontouchmove = move; sigCanvas.ontouchend = end;
+}
+function clearSignature(){
+  const ratio = window.devicePixelRatio || 1;
+  sigCtx.clearRect(0,0,sigCanvas.width/ratio,sigCanvas.height/ratio);
+  hasSignature = false;
+  document.getElementById('sig-placeholder').style.display = 'block';
+}
+
+// ===== GENERATE PDF =====
+async function generateConsent(){
+  const patientName = document.getElementById('c-paciente').value.trim();
+  const dni = document.getElementById('c-dni').value.trim();
+  const treatment = document.getElementById('c-tratamiento').value;
+  const fecha = document.getElementById('c-fecha').value;
+  const prof = document.getElementById('c-prof').value;
+
+  if(!patientName || !dni || !treatment){ alert('Completá paciente, DNI y tratamiento.'); return; }
+  if(!document.getElementById('c-confirm1').checked || !document.getElementById('c-confirm2').checked){ alert('El paciente debe aceptar ambas declaraciones antes de firmar.'); return; }
+  if(!hasSignature){ alert('Falta la firma del paciente.'); return; }
+
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2"></i> Generando...';
+
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 50;
+    let y = 60;
+
+    doc.setFont('helvetica','bold'); doc.setFontSize(16);
+    doc.text('CLÍNICA FERRAZZANO', margin, y);
+    doc.setFontSize(11); doc.setFont('helvetica','normal');
+    y += 18;
+    doc.text('Consentimiento Informado', margin, y);
+    y += 8;
+    doc.setLineWidth(0.5); doc.line(margin, y, pageWidth-margin, y);
+    y += 24;
+
+    doc.setFontSize(10);
+    const textWidth = pageWidth - margin*2;
+
+    function addParagraph(title, body){
+      doc.setFont('helvetica','bold'); doc.setFontSize(11);
+      doc.text(title, margin, y); y += 16;
+      doc.setFont('helvetica','normal'); doc.setFontSize(10);
+      const lines = doc.splitTextToSize(body, textWidth);
+      lines.forEach(line=>{
+        if(y > 740){ doc.addPage(); y = 60; }
+        doc.text(line, margin, y);
+        y += 14;
+      });
+      y += 8;
+    }
+
+    const fechaFmt = fmtDate(fecha);
+    const rawText = consentTexts[treatment] || CONSENT_BASE_TEXTS[treatment] || '';
+    const filledText = fillTemplate(rawText, {paciente:patientName, dni, fecha:fechaFmt, prof});
+    const paragraphs = filledText.split('\n\n').filter(p=>p.trim());
+
+    paragraphs.forEach(p=>{
+      const lines = doc.splitTextToSize(p.trim(), textWidth);
+      const isHeading = /^\d+\.\s/.test(p.trim()) || p.trim() === p.trim().toUpperCase();
+      doc.setFont('helvetica', isHeading ? 'bold' : 'normal');
+      doc.setFontSize(isHeading ? 10.5 : 10);
+      lines.forEach(line=>{
+        if(y > 740){ doc.addPage(); y = 60; }
+        doc.text(line, margin, y);
+        y += 13;
+      });
+      y += 6;
+    });
+
+    if(y > 600){ doc.addPage(); y = 60; }
+    y += 10;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text(`Paciente: ${patientName}`, margin, y); y += 14;
+    doc.text(`DNI: ${dni}`, margin, y); y += 14;
+    doc.text(`Fecha: ${fechaFmt}`, margin, y); y += 14;
+    doc.text(`Profesional responsable: ${prof}`, margin, y); y += 30;
+
+    doc.setFont('helvetica','bold'); doc.text('Firma del paciente:', margin, y); y += 8;
+    const sigDataUrl = sigCanvas.toDataURL('image/png');
+    doc.addImage(sigDataUrl, 'PNG', margin, y, 200, 70);
+    y += 80;
+    doc.setLineWidth(0.3); doc.line(margin, y, margin+200, y);
+
+    const fileName = `Consentimiento_${patientName.replace(/\s+/g,'_')}_${fecha}.pdf`;
+    const pdfBlob = doc.output('blob');
+
+    // Save locally always
+    doc.save(fileName);
+
+    // Try to upload to Drive if connected
+    let driveUploaded = false;
+    if(gAccessToken){
+      try{
+        await uploadConsentToDrive(patientName, fileName, pdfBlob);
+        driveUploaded = true;
+      }catch(e){
+        console.error('Drive upload failed:', e);
+      }
+    }
+
+    consents.unshift({
+      id: Date.now().toString(),
+      paciente: patientName, dni, tratamiento: treatment, fecha, prof,
+      driveUploaded
+    });
+    saveConsents();
+    closeConsentModal();
+    render();
+    toast(driveUploaded ? 'Consentimiento generado y subido a Drive' : 'Consentimiento generado (descargado localmente)');
+  }catch(err){
+    console.error(err);
+    alert('Error generando el PDF: ' + err.message);
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-file-check"></i> Generar y guardar PDF';
+  }
+}
+
+function redownloadPdf(id){
+  toast('Para volver a descargar, abrí la carpeta del paciente en Google Drive desde el módulo Pacientes.');
+}
+
+// ===================== GOOGLE DRIVE INTEGRATION =====================
+const GOOGLE_CLIENT_ID = '818411645724-ia0ch8code3lcuenu2scabctfippbofq.apps.googleusercontent.com';
+const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_ROOT_FOLDER_KEY = 'cf_drive_root_folder_id';
+const DRIVE_PATIENT_FOLDERS_KEY = 'cf_drive_patient_folders';
+
+let gAccessToken = null;
+let tokenClient = null;
+let driveRootFolderId = localStorage.getItem(DRIVE_ROOT_FOLDER_KEY) || null;
+let patientFolders = JSON.parse(localStorage.getItem(DRIVE_PATIENT_FOLDERS_KEY) || '{}');
+
+function initGoogleAuth(){
+  if(typeof google === 'undefined' || !google.accounts){ setTimeout(initGoogleAuth, 300); return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPES,
+    callback: (resp) => {
+      if(resp.access_token){
+        gAccessToken = resp.access_token;
+        sessionStorage.setItem('cf_drive_token', gAccessToken);
+        renderDriveStatus();
+        toast('Conectado a Google Drive');
+      }
+    }
+  });
+  const cached = sessionStorage.getItem('cf_drive_token');
+  if(cached){ gAccessToken = cached; }
+  renderDriveStatus();
+}
+function connectDrive(){
+  if(!tokenClient){ toast('Cargando Google...'); setTimeout(connectDrive, 500); return; }
+  tokenClient.requestAccessToken();
+}
+function renderDriveStatus(){
+  const wrap = document.getElementById('drive-status-wrap');
+  if(!wrap) return;
+  if(gAccessToken){
+    wrap.innerHTML = `<div class="drive-status connected"><i class="ti ti-circle-check"></i> Drive conectado</div>`;
+  } else {
+    wrap.innerHTML = `<button class="btn drive-connect-btn" onclick="connectDrive()"><i class="ti ti-brand-google-drive"></i> Conectar Google Drive</button>`;
+  }
+}
+async function driveFetch(url, options={}){
+  if(!gAccessToken) throw new Error('No conectado a Drive');
+  const res = await fetch(url, { ...options, headers: { ...(options.headers||{}), 'Authorization': 'Bearer ' + gAccessToken } });
+  if(res.status === 401){ gAccessToken = null; sessionStorage.removeItem('cf_drive_token'); renderDriveStatus(); throw new Error('Sesión de Drive expirada, reconectá.'); }
+  return res;
+}
+async function ensureRootFolder(){
+  if(driveRootFolderId) return driveRootFolderId;
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("name='Clinica Ferrazzano Sistema' and mimeType='application/vnd.google-apps.folder' and trashed=false")}&fields=files(id,name)`);
+  const data = await res.json();
+  if(data.files && data.files.length){ driveRootFolderId = data.files[0].id; }
+  else {
+    const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name:'Clinica Ferrazzano Sistema', mimeType:'application/vnd.google-apps.folder' }) });
+    const created = await createRes.json();
+    driveRootFolderId = created.id;
+  }
+  localStorage.setItem(DRIVE_ROOT_FOLDER_KEY, driveRootFolderId);
+  return driveRootFolderId;
+}
+async function ensurePatientFolder(patientName){
+  const cacheKey = 'name:'+patientName;
+  if(patientFolders[cacheKey]) return patientFolders[cacheKey];
+  const rootId = await ensureRootFolder();
+  const folderName = `Paciente - ${patientName}`;
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name='${folderName.replace(/'/g,"\\'")}' and '${rootId}' in parents and trashed=false`)}&fields=files(id,name)`);
+  const data = await res.json();
+  let folderId;
+  if(data.files && data.files.length){ folderId = data.files[0].id; }
+  else {
+    const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: folderName, mimeType:'application/vnd.google-apps.folder', parents:[rootId] }) });
+    const created = await createRes.json();
+    folderId = created.id;
+  }
+  patientFolders[cacheKey] = folderId;
+  localStorage.setItem(DRIVE_PATIENT_FOLDERS_KEY, JSON.stringify(patientFolders));
+  return folderId;
+}
+async function uploadConsentToDrive(patientName, fileName, pdfBlob){
+  const folderId = await ensurePatientFolder(patientName);
+  const metadata = { name: `[Consentimiento] ${fileName}`, parents:[folderId] };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], {type:'application/json'}));
+  form.append('file', pdfBlob);
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+    method:'POST', headers:{ 'Authorization':'Bearer '+gAccessToken }, body: form
+  });
+  const data = await res.json();
+  if(!data.id) throw new Error('Error al subir a Drive');
+  return data;
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.add('hidden');}}));
+
+initGoogleAuth();
+checkSession();
+</script>
+</body>
+</html>
